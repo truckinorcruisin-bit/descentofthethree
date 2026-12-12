@@ -1,0 +1,20 @@
+/* Hidden test menu: add levels, unseal dungeons, jump to any floor. Open with the ` key or tap the top-left name 5 times. */
+const dbgEl=document.getElementById('dbg'),dd=document.getElementById('dd'),dl=document.getElementById('dl');
+dd.innerHTML=DUN.map((d,i)=>`<option value="${i+1}">${i+1}. ${d.n}</option>`).join('');
+dl.innerHTML=[1,2,3,4,5].map(l=>`<option value="${l}">Level ${l}</option>`).join('');
+function dbgOpen(){if(state!=='play')return;dbgEl.hidden=false;paused=true}
+function dbgClose(){dbgEl.hidden=true;paused=false}
+addEventListener('keydown',e=>{if(e.key==='`'){e.preventDefault();dbgEl.hidden?dbgOpen():dbgClose()}else if(e.key==='Escape'&&!dbgEl.hidden)dbgClose()});
+let dbgTaps=[];
+document.getElementById('game').addEventListener('pointerdown',e=>{const x=e.clientX,y=e.clientY,n=performance.now();
+ if(x<240&&y<40){dbgTaps=dbgTaps.filter(t=>n-t<2500);dbgTaps.push(n);if(dbgTaps.length>=5){dbgTaps=[];dbgOpen()}}});
+dbgEl.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;
+ if(a!=='close')P.cheat=true;
+ if(a[0]==='l'&&a[1]==='v'){const n=+a.slice(2);for(let i=0;i<n;i++)gainXp(P.xpNext);msg('Test: now level '+P.lvl,'#9ad0ff')}
+ else if(a==='unlock'){P.unlocked=5;msg('Test: all gates unsealed','#9ad0ff')}
+ else if(a==='heal'){P.hp=P.hpMax;P.mp=P.mpMax;P.hpPot=POTMAX;P.mpPot=POTMAX}
+ else if(a==='gold'){P.gold+=5000}
+ else if(a==='go'){const d=+dd.value,l=+dl.value;P.unlocked=Math.max(P.unlocked,d);dbgClose();travel(()=>{enter(d,l)})}
+ else if(a==='camp'){dbgClose();travel(()=>enter(0,1))}
+ else if(a==='end'){dbgClose();victory()}
+ else if(a==='close')dbgClose()});
