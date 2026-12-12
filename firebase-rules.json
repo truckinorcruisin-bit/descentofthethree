@@ -1,0 +1,43 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "scores": {
+      ".read": true,
+      ".indexOn": [
+        "t",
+        "g",
+        "k",
+        "l"
+      ],
+      "$id": {
+        ".write": "!data.exists()",
+        ".validate": "newData.hasChildren(['n','h','t','g','k','l','d'])",
+        "n": {
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Z0-9]{3}$/)"
+        },
+        "h": {
+          ".validate": "newData.val()=='Sean' || newData.val()=='Mikey' || newData.val()=='Mark'"
+        },
+        "t": {
+          ".validate": "newData.isNumber() && newData.val()>=0 && newData.val()<=8640000"
+        },
+        "g": {
+          ".validate": "newData.isNumber() && newData.val()>=0 && newData.val()<=100000000"
+        },
+        "k": {
+          ".validate": "newData.isNumber() && newData.val()>=0 && newData.val()<=1000000"
+        },
+        "l": {
+          ".validate": "newData.isNumber() && newData.val()>=1 && newData.val()<=100"
+        },
+        "d": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
