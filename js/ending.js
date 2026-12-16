@@ -1,5 +1,6 @@
 /* Ending scene, name entry and the Hall of Heroes leaderboards: Main Quest and Endless Arena (browser localStorage, plus Firebase when LB_URL is set). */
 const $=id=>document.getElementById(id);
+const GV=typeof GAME_VERSION==='undefined'?'unknown':GAME_VERSION; // survives a config.js that lacks the GAME_VERSION line
 const fmtT=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
 const esc=s=>String(s).replace(/[^A-Za-z0-9 .\-]/g,'');
 const LBK=m=>m==='arena'?'dot-lba':'dot-lb',LBP=m=>m==='arena'?'arena':'scores';
@@ -20,10 +21,11 @@ function showEntry(){$('roll').hidden=true;$('skip').hidden=true;$('entry').hidd
 $('skip').onclick=showEntry;
 $('nm').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');$('savescore').disabled=e.target.value.length!==3};
 $('nm').onkeydown=e=>{if(e.key==='Enter'&&!$('savescore').disabled)$('savescore').click()};
-$('savescore').onclick=async()=>{const n=$('nm').value;if(n.length!==3)return;$('savescore').disabled=true;const m=entryMode;
- const e=Object.assign({n,d:Date.now(),v:GAME_VERSION},stats());
+$('savescore').onclick=async()=>{try{await doSave()}catch(x){$('savescore').disabled=false;$('wstats').textContent='Could not save: '+(x&&x.message||x)}};
+async function doSave(){const n=$('nm').value;if(n.length!==3)return;$('savescore').disabled=true;const m=entryMode;
+ const e=Object.assign({n,d:Date.now(),v:GV},stats());
  const a=lbLoad(m);a.push(e);try{localStorage.setItem(LBK(m),JSON.stringify(a))}catch(x){}lbNew=e;
- lbErr='';if(lbBase()&&!P.cheat){try{e.id=await lbPost(e,m)}catch(x){lbErr='Your score was NOT saved online: '+(x.message||'could not reach the database')+'. It is saved on this browser only.'}}showLB(m==='arena'?'arena':'win',m)};
+ lbErr='';if(lbBase()&&!P.cheat){try{e.id=await lbPost(e,m)}catch(x){lbErr='Your score was NOT saved online: '+(x.message||'could not reach the database')+'. It is saved on this browser only.'}}showLB(m==='arena'?'arena':'win',m)}
 $('skipsave').onclick=()=>{lbNew=null;showLB(entryMode==='arena'?'arena':'win',entryMode)};
 const C0=[['n','Name',1],['h','Hero',1]],C1=[['t','Time',1],['g','Gold',-1],['k','Kills',-1],['l','Level',-1],['v','Version',1],['d','Date',-1]];
 const colsFor=m=>m==='arena'?[...C0,['w','Rounds',-1],...C1]:[...C0,...C1];
@@ -41,4 +43,4 @@ function campReturn(){$('lb').hidden=true;$('win').hidden=true;P.dead=false;P.hp
 $('lbcamp').onclick=campReturn;
 $('lbback').onclick=()=>{$('lb').hidden=true;$('title').hidden=false;state='title';showBest()};
 $('hall').onclick=()=>{lbErr='';lbNew=null;showLB('title','main')};
-{const v=document.createElement('div');v.id='ver';v.textContent=GAME_VERSION;$('title').appendChild(v)}
+{const v=document.createElement('div');v.id='ver';v.textContent=GV;$('title').appendChild(v)}
