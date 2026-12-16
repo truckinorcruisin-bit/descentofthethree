@@ -24,14 +24,14 @@ function arcStrike(a,range,arc,dmg,o){o=Object.assign({p:true,x:P.x,y:P.y},o);sm
 function drop(x,y,d){items.push(Object.assign({x:x+rnd(-14,14),y:y+rnd(-14,14),ph:rnd(0,6)},d))}
 function kill(e){e.dead=true;P.kills++;gainXp(Math.round(e.t.xp*(1+.35*(depth-1))*(e.elite?3:1)));burst(e.x,e.y,e.k==='bat'?'#7a4aa0':'#a02a22',16,140,.7,3.5);
  const b=e.boss?.25:e.elite?.1:0;
- if(e.boss){stairs.active=true;msg(lvl===5?'The guardian is slain. The way back to camp is open.':'The way down is open.','#ffd24a');shake=14;const t=(dun-1)/4,n=dun<=2?1:Math.round(lvl===5?1+4*t:1+2*t);for(let i=0;i<n;i++){let it=genItem(depth,b,2);if(lvl===5&&i===0&&dun<=2)it=genItem(depth,0,3);else if(chance(.26*t)&&it.rar<3)it=genItem(depth,0,3);drop(e.x,e.y,{k:'item',it})}}
- else{if(chance(.26+(e.elite?.5:0)))drop(e.x,e.y,{k:'item',it:genItem(depth,b)});if(chance(.35))drop(e.x,e.y,{k:'gold',amt:ri(3,9)*depth});if(chance(.1))drop(e.x,e.y,{k:'hp'});if(chance(.08))drop(e.x,e.y,{k:'mp'})}}
+ if(e.boss){stairs.active=true;const fin=arenaOn?e.b5:lvl===LV;if(!arenaOn)msg(fin?'The guardian is slain. The way back to camp is open.':'The way down is open.','#ffd24a');shake=14;const t=(dun-1)/4,n=dun<=2?1:Math.round(fin?1+4*t:1+2*t);for(let i=0;i<n;i++){let it=genItem(depth,b,2);if(fin&&i===0&&dun<=2)it=genItem(depth,0,3);else if(chance(.26*t)&&it.rar<3)it=genItem(depth,0,3);drop(e.x,e.y,{k:'item',it})}}
+ else{if(chance(.26+(e.elite?.5:0)))drop(e.x,e.y,{k:'item',it:genItem(depth,b)});if(chance(.35))drop(e.x,e.y,{k:'gold',amt:ri(3,9)*depth});if(!arenaOn&&chance(.1))drop(e.x,e.y,{k:'hp'});if(!arenaOn&&chance(.08))drop(e.x,e.y,{k:'mp'})}}
 function hurtPlayer(d,from){if(P.dead||P.leap||P.inv>0)return;
  const ar=armorNow();d*=1-clamp(ar/(ar+30+P.lvl*8),0,.75);d=Math.max(1,Math.round(d));
  if(P.shield>0){const a=Math.min(P.shield,d);P.shield-=a;d-=a;float(P.x,P.y-20,'absorb','#d9d2bd')}
  if(d>0){P.hp-=d;float(P.x,P.y-20,d,'#ff6a5a',false);P.hitT=.25;sfx('hurt')}
  if(P.hp<=0)die()}
-function die(){P.dead=true;P.hp=0;state='dead';const lost=Math.floor(P.gold*.25);P.gold-=lost;
+function die(){if(arenaOn){arenaEnd();return}P.dead=true;P.hp=0;state='dead';const lost=Math.floor(P.gold*.25);P.gold-=lost;
  document.getElementById('deadmsg').textContent=`${P.c.name} fell in ${TH.n}, level ${lvl}. The dead take ${lost} gold.`;document.getElementById('dead').hidden=false;
  try{const b=+localStorage.getItem('dot-best')||0;if(depth>b)localStorage.setItem('dot-best',depth)}catch(e){}}
 function shoot(a,o){projs.push(Object.assign({x:P.x+Math.cos(a)*14,y:P.y+Math.sin(a)*14,vx:Math.cos(a)*o.sp,vy:Math.sin(a)*o.sp,life:o.range/o.sp,r:5,from:'p',hit:new Set()},o))}

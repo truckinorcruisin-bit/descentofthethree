@@ -36,8 +36,8 @@ function updPlayer(dt){
   else if(it.k==='mp'){if(P.mpPot>=POTMAX){it.dead=false;if(time-(P.fullMsg||0)>2){P.fullMsg=time;float(P.x,P.y-24,'Potions full','#9b8a6e')}}else{P.mpPot++;float(P.x,P.y-24,P.c.res+' potion','#7aa8ff');sfx('pick')}}
   else takeItem(it.it)}}
  items=items.filter(i=>!i.dead);props=props.filter(p=>!p.dead);
- if(stairs.active&&Math.hypot(stairs.x-P.x,stairs.y-P.y)<34&&!fadeDir)travel(()=>{if(lvl<5)enter(dun,lvl+1);else if(dun===5)victory();else{const dn=dun;P.prog[dn]=1;P.unlocked=Math.max(P.unlocked,dn+1);enter(0,1);msg(dn<5?`The gate to ${DUN[dn].n} is unsealed.`:'All five guardians are slain. Feckard bows his head.','#ffd24a')}});
- if(upS&&Math.hypot(upS.x-P.x,upS.y-P.y)<30&&!fadeDir)travel(()=>{stash();enter(0,1)});
+ if(stairs.active&&Math.hypot(stairs.x-P.x,stairs.y-P.y)<34&&!fadeDir)travel(()=>{if(lvl<LV)enter(dun,lvl+1);else if(dun===5)victory();else{const dn=dun;P.prog[dn]=1;P.unlocked=Math.max(P.unlocked,dn+1);enter(0,1);msg(dn<5?`The gate to ${DUN[dn].n} is unsealed.`:'All five guardians are slain. Feckard bows his head.','#ffd24a')}});
+ if(upS&&Math.hypot(upS.x-P.x,upS.y-P.y)<30&&!fadeDir)travel(()=>{if(arenaOn){arenaEnd();return}stash();enter(0,1)});
 }
 function setMove(x,y){const tx=Math.floor(x/T),ty=Math.floor(y/T),f=nearFloor(tx,ty);if(!f)return;P.moveTo={x:f.x===tx&&f.y===ty?x:f.x*T+T/2,y:f.x===tx&&f.y===ty?y:f.y*T+T/2};P.field=bfs(f.x,f.y);P.target=null}
 
@@ -83,7 +83,7 @@ function updProj(p,dt){const sx=p.vx*dt,sy=p.vy*dt;p.x+=sx;p.y+=sy;p.life-=dt;
    if(!p.pierce){p.life=0;break}}}}
  else{if(!P.dead&&Math.hypot(P.x-p.x,P.y-p.y)<P.r+p.r){hurtPlayer(p.dmg);p.life=0}else for(const m of minions)if(!m.dead&&Math.hypot(m.x-p.x,m.y-p.y)<m.r+p.r){m.hp-=p.dmg;m.flash=.1;p.life=0;if(m.hp<=0){m.dead=true;burst(m.x,m.y,'#9be07a',14,120,.5,3)}break}}}
 function update(dt){
- time+=dt;P.playT+=dt;updPlayer(dt);updHaz(dt);updFlow();if(!dun)campUpdate(dt);
+ time+=dt;P.playT+=dt;updPlayer(dt);updHaz(dt);updFlow();if(!dun)campUpdate(dt);if(arenaOn)arenaUpdate(dt);
  for(const e of enemies)updEnemy(e,dt);
  for(let i=0;i<enemies.length;i++){const a=enemies[i];if(a.dead||!a.aggro)continue;for(let j=i+1;j<enemies.length;j++){const b=enemies[j];if(b.dead||!b.aggro)continue;const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy),m=a.r+b.r-2;if(d>0&&d<m){const k=(m-d)*.5/d;moveEnt(a,dx*k,dy*k);moveEnt(b,-dx*k,-dy*k)}}}
  enemies=enemies.filter(e=>!e.dead);

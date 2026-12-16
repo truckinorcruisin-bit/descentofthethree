@@ -2,13 +2,13 @@
 /* Camp hub: Feckard Dain's camp, the five dungeon gates, the shop, and travel between areas. */
 let shopOpen=false,shopStock=null,gateMsgT=0,lore='';
 const NPC={x:0,y:0},ROMAN=['I','II','III','IV','V'];
-let CAMPFIRE={x:0,y:0},GATES=[];
+let CAMPFIRE={x:0,y:0},GATES=[];const ARENA={x:0,y:0};
 const LORE=['Five gates, and nothing kind behind any of them. Start with the mire.','Slay the guardian at the bottom and the next gate will unseal.','The deeper you go, the less the dead care about your feelings.','Buy a potion or two. I would rather sell you one than bury you.','The cold gate took my apprentice. I still hear the wind at night.'];
 
 function travel(fn){if(!fadeDir){goFn=fn;fadeDir=1}}
 let SAVED={}; // levels you left through the camp portal, kept so you can resume them
 function stash(){if(!dun)return;P.prog[dun]=lvl;SAVED[dun+'.'+lvl]={map,expl,rooms,enemies:enemies.filter(e=>!e.dead),items,props,torches,stairs,boss,upS}}
-function enter(d,l){dun=d;lvl=l;depth=d?(d-1)*5+l:0;if(d){P.maxD=Math.max(P.maxD||1,depth);P.prog[d]=l}shopOpen=false;
+function enter(d,l){dun=d;lvl=l;depth=d?(d-1)*5+Math.ceil(l*1.25):0;arenaOn=false;if(d){P.maxD=Math.max(P.maxD||1,depth);P.prog[d]=l}shopOpen=false;
  const s=d&&SAVED[d+'.'+l];
  if(s){delete SAVED[d+'.'+l];({map,expl,rooms,enemies,items,props,torches,stairs,boss,upS}=s);minions.forEach(m=>m.dead=true);minions=[];projs=[];haz=[];areas=[];parts=[];floats=[];rings=[];bolts=[];pfTile=-1;TH=DUN[d-1];
   if(!upS||!stairs){genLevel();return}P.x=upS.x+T*2;P.y=upS.y;P.sx=P.x;P.sy=P.y;P.moveTo=null;P.target=null;P.inv=1.5;banner={t:3.2,txt:TH.n+' - Level '+l,sub:'You return to where you left off'};if(!stairs||map[Math.floor(stairs.y/T)*MW+Math.floor(stairs.x/T)]!==0||!upS){genLevel();return}updFlow();cam.x=P.x;cam.y=P.y;return}
@@ -19,20 +19,22 @@ function genCamp(){
  for(let j=20;j<=44;j++)for(let i=10;i<=53;i++)map[j*MW+i]=0;
  for(let i=12;i<=52;i+=4)torches.push({x:i*T+T/2,y:19*T+T*.6,ph:i});
  CAMPFIRE={x:32*T+T/2,y:35*T};NPC.x=CAMPFIRE.x-130;NPC.y=CAMPFIRE.y+10;
- GATES=DUN.map((d,i)=>({i,x:(14+i*9)*T+T/2,y:23*T+T/2}));
+ ARENA.x=32*T+T/2;ARENA.y=29*T;GATES=DUN.map((d,i)=>({i,x:(14+i*9)*T+T/2,y:23*T+T/2}));
  P.x=CAMPFIRE.x;P.y=CAMPFIRE.y+90;P.sx=P.x;P.sy=P.y;P.moveTo=null;P.target=null;
  stairs={x:-9999,y:-9999,active:false};boss=null;
  banner={t:3.2,txt:"Feckard's Camp",sub:'Rest here. Five gates wait.'};
  updFlow();cam.x=P.x;cam.y=P.y}
 
 function campUpdate(dt){gateMsgT-=dt;
+ if(P.beat&&Math.hypot(ARENA.x-P.x,ARENA.y-P.y)<34&&!fadeDir)travel(()=>arenaStart());
  for(const gt of GATES)if(Math.hypot(gt.x-P.x,gt.y-P.y)<34&&!fadeDir){
   if(gt.i<P.unlocked)travel(()=>enter(gt.i+1,P.prog[gt.i+1]||1));
   else if(gateMsgT<=0){gateMsgT=3;msg(`The gate is sealed. Defeat the guardian of ${DUN[gt.i-1].n} first.`,'#ff9a6a')}}
  if(shopOpen&&dist(P,NPC)>230)shopOpen=false}
 
 function campLight(){
- if(!dun){light(CAMPFIRE.x,CAMPFIRE.y,380,1);for(const gt of GATES)light(gt.x,gt.y,130,gt.i<P.unlocked?.9:.4)}
+ if(arenaOn)for(const [x,y] of [[23,24],[41,24],[23,42],[41,42],[32,33]])light(x*T,y*T,300,.6);
+ if(!dun){if(P.beat)light(ARENA.x,ARENA.y,130,.9);light(CAMPFIRE.x,CAMPFIRE.y,380,1);for(const gt of GATES)light(gt.x,gt.y,130,gt.i<P.unlocked?.9:.4)}
  else if(upS)light(upS.x,upS.y,90,.7)}
 
 function drawUp(){if(!upS)return;g.save();g.translate(upS.x,upS.y);g.fillStyle='#0c1220';g.beginPath();g.ellipse(0,0,20,13,0,0,7);g.fill();

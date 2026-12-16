@@ -4,7 +4,7 @@
 const xpFor=l=>Math.floor(30*Math.pow(l,1.55));
 function newHero(id){const c=CL[id];
  Object.assign(P,{id,c,lvl:1,xp:0,xpNext:xpFor(1),gold:0,kills:0,r:11,dead:false,cd:[0,0,0,0],atkCd:0,face:0,gear:{weapon:{slot:'weapon',name:'Worn '+c.weapons[0],rar:0,s:{dmg:3},lines:[]}},hpPot:3,mpPot:2,potCd:0,war:0,shield:0,shieldT:0,spin:0,spinTick:0,spinA:0,leap:null,swing:null,walk:0,inv:0,moveTo:null,target:null,field:null,fieldT:0,tTile:-1});
- recalc();P.hp=P.hpMax;P.mp=id==='mikey'?P.mpMax*.5:P.mpMax;P.unlocked=1;P.cheat=false;P.prog={};SAVED={};P.playT=0;P.goldEarned=0;P.maxD=1;shopStock=null;enemies=[];msgs=[];enter(0,1);
+ recalc();P.hp=P.hpMax;P.mp=id==='mikey'?P.mpMax*.5:P.mpMax;P.unlocked=1;P.beat=false;P.cheat=false;P.prog={};SAVED={};P.playT=0;P.goldEarned=0;P.maxD=1;shopStock=null;enemies=[];msgs=[];enter(0,1);
  msg('Speak to Feckard Dain (click him or press F) before you descend.','#9b8a6e')}
 function recalc(){const g2={dmg:0,armor:0,dmgPct:0,hp:0,mp:0,crit:0,move:0,leech:0};
  for(const k in P.gear){const s=P.gear[k].s;for(const a in s)g2[a]+=s[a]}P.g=g2;const c=P.c,L=P.lvl-1;

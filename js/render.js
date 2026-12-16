@@ -25,7 +25,7 @@ function draw(){
  g.setTransform(1,0,0,1,0,0);g.fillStyle='#070504';g.fillRect(0,0,cv.width,cv.height);
  const shx=(Math.random()-.5)*shake,shy=(Math.random()-.5)*shake;
  g.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,DPR*(VW/2-(cam.x+shx)*ZOOM),DPR*(VH/2-(cam.y+shy)*ZOOM));
- drawTiles();if(dun){drawStairs();drawUp()}else drawCamp();
+ drawTiles();if(dun){drawStairs();drawUp()}else{drawCamp();drawArenaGate()}
  for(const p of props){g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(p.x,p.y+9,10,4,0,0,7);g.fill();g.fillStyle='#6a4a30';g.beginPath();g.moveTo(p.x-8,p.y-8);g.lineTo(p.x+8,p.y-8);g.lineTo(p.x+10,p.y+8);g.lineTo(p.x-10,p.y+8);g.closePath();g.fill();g.fillStyle='#4a3220';g.fillRect(p.x-9,p.y-2,18,3);g.fillStyle='#8a6444';g.beginPath();g.ellipse(p.x,p.y-8,8,3,0,0,7);g.fill()}
  for(const a of areas){const k=Math.min(1,a.t*3,(a.life-a.t)*2);g.fillStyle=`rgba(90,180,70,${.22*k})`;g.beginPath();g.arc(a.x,a.y,a.r,0,7);g.fill();g.strokeStyle=`rgba(150,230,110,${.5*k})`;g.lineWidth=2;g.stroke()}
  for(const it of items){const bob=Math.sin(time*3+it.ph)*2;

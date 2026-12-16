@@ -1,7 +1,7 @@
 /* Hidden test menu: add levels, unseal dungeons, jump to any floor. Open with the ` key or tap the top-left name 5 times. */
 const dbgEl=document.getElementById('dbg'),dd=document.getElementById('dd'),dl=document.getElementById('dl');
 dd.innerHTML=DUN.map((d,i)=>`<option value="${i+1}">${i+1}. ${d.n}</option>`).join('');
-dl.innerHTML=[1,2,3,4,5].map(l=>`<option value="${l}">Level ${l}</option>`).join('');
+dl.innerHTML=Array.from({length:LV},(_,i)=>i+1).map(l=>`<option value="${l}">Level ${l}</option>`).join('');
 function dbgOpen(){if(state!=='play')return;dbgEl.hidden=false;paused=true}
 function dbgClose(){dbgEl.hidden=true;paused=false}
 addEventListener('keydown',e=>{if(e.key==='`'){e.preventDefault();dbgEl.hidden?dbgOpen():dbgClose()}else if(e.key==='Escape'&&!dbgEl.hidden)dbgClose()});
@@ -15,6 +15,7 @@ dbgEl.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.a;
  else if(a==='heal'){P.hp=P.hpMax;P.mp=P.mpMax;P.hpPot=POTMAX;P.mpPot=POTMAX}
  else if(a==='gold'){P.gold+=5000}
  else if(a==='go'){const d=+dd.value,l=+dl.value;P.unlocked=Math.max(P.unlocked,d);dbgClose();travel(()=>{enter(d,l)})}
+ else if(a==='arena'){P.beat=true;dbgClose();travel(()=>arenaStart())}
  else if(a==='camp'){dbgClose();travel(()=>enter(0,1))}
  else if(a==='end'){dbgClose();victory()}
  else if(a==='close')dbgClose()});

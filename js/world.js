@@ -31,15 +31,15 @@ function genLevel(){
  for(let k=0;k<3;k++)link(pick(rooms),pick(rooms));
  const st=rooms[0];P.x=st.cx*T+T/2;P.y=st.cy*T+T/2;P.sx=P.x;P.sy=P.y;P.moveTo=null;P.target=null;
  let far=rooms[1],fd=0;for(const r of rooms){const d=Math.hypot(r.cx-st.cx,r.cy-st.cy);if(d>fd){fd=d;far=r}}
- const isBoss=lvl===3||lvl===5;stairs={x:far.cx*T+T/2,y:far.cy*T+T/2,active:!isBoss};upS={x:st.cx*T+T/2-T*2,y:st.cy*T+T/2};
+ const isBoss=lvl===2||lvl===LV;stairs={x:far.cx*T+T/2,y:far.cy*T+T/2,active:!isBoss};upS={x:st.cx*T+T/2-T*2,y:st.cy*T+T/2};
  for(const r of rooms){for(let k=ri(2,3);k>0;k--){const tx=r.x+ri(0,r.w-1);torches.push({x:tx*T+T/2,y:(r.y-1)*T+T*.6,ph:rnd(0,6)})}
   if(r!==st&&r!==far){for(let k=ri(0,3);k>0;k--)props.push({x:(r.x+ri(1,r.w-2))*T+T/2,y:(r.y+ri(1,r.h-2))*T+T/2,r:10})}}
- const pool=TH.pool.slice();if(lvl>=3)pool.push(...TH.pool2);if(lvl===5)pool.push(...TH.pool2);
+ const pool=TH.pool.slice();if(lvl>=2)pool.push(...TH.pool2);if(lvl===LV)pool.push(...TH.pool2);
  for(const r of rooms){if(r===st)continue;
   const n=r===far&&isBoss?2:Math.min(8,ri(2,4)+(depth>2?1:0)+Math.floor(depth/4));
   for(let k=0;k<n;k++)spawn(pick(pool),(r.x+ri(1,r.w-2))*T+T/2,(r.y+ri(1,r.h-2))*T+T/2,k===0&&chance(.14+depth*.01))}
- if(isBoss){const f=lvl===5;boss=spawn('boss',stairs.x,stairs.y-T,false,f?TH.b5:TH.b3);boss.bc=f?TH.c5:TH.c3;boss.art='b'+dun+lvl;boss.b5=f;boss.hp=boss.hpMax*=2;boss.sm=TH.sm;if(f){boss.hp=boss.hpMax*=2.3;boss.dmg*=1.45;boss.r*=1.15;boss.spd*=1.1}}
- banner={t:3.2,txt:TH.n+' - Level '+lvl,sub:isBoss?(lvl===5?'The guardian awaits':'A powerful foe lurks here'):TH.sub};
+ if(isBoss)boss=spawnBoss(dun,lvl===LV,stairs.x,stairs.y-T);
+ banner={t:3.2,txt:TH.n+' - Level '+lvl,sub:isBoss?(lvl===LV?'The guardian awaits':'A powerful foe lurks here'):TH.sub};
  updFlow();cam.x=P.x;cam.y=P.y;
 }
 

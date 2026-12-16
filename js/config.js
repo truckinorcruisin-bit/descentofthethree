@@ -3,3 +3,6 @@
    Example: 'https://descent-of-the-three-default-rtdb.firebaseio.com'
    Leave it empty and scores stay in each player's own browser. */
 const LB_URL='';
+
+/* Shown on the title screen and saved with every leaderboard score. Change it each time you publish a new version. */
+const GAME_VERSION='v2.1 Endless Arena';

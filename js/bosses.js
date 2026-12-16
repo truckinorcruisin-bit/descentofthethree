@@ -1,5 +1,5 @@
 'use strict';
-/* Unique boss art. Key = 'b' + dungeon number + level (level 3 or 5), set in genLevel(). Each draws a bespoke figure with animation
+/* Unique boss art. Key = 'b' + dungeon number + level (level 2 or LV), set in genLevel(). Each draws a bespoke figure with animation
    (breathing, twitching, falling drips, embers, snow). BOSSQ holds the line shown when a boss wakes. Uses helpers from sprites.js. */
 const BOSSQ={b13:'Hungry. Always hungry.',b15:'She still waits for her child.',b23:'Wrapped in a thousand years of silence.',b25:'Kneel, or be sand.',b33:'The forge never forgot its prisoners.',b35:'Everything burns. Even you.',b43:'The cold keeps what it takes.',b45:'The winter has been waiting for you.',b53:'Listen. It is singing for you.',b55:'The stars went quiet. Now it is hungry.'};
 function motes(c,col,n,x0,w,y0,h,dir,sz,sp){for(let i=0;i<n;i++){const p=(time*(sp||.5)+i*.6180339)%1,x=x0+((i*53)%97)/97*w+Math.sin(time*2+i)*2,y=y0+dir*p*h;c.globalAlpha=Math.max(0,1-p)*.9;c.fillStyle=col;c.beginPath();c.arc(x,y,sz*(1-p*.4),0,7);c.fill()}c.globalAlpha=1}
