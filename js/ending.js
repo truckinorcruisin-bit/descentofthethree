@@ -5,7 +5,7 @@ const fmtT=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60
 const esc=s=>String(s).replace(/[^A-Za-z0-9 .\-]/g,'');
 const LBK=m=>m==='arena'?'dot-lba':'dot-lb',LBP=m=>m==='arena'?'arena':'scores';
 const lbLoad=m=>{try{return JSON.parse(localStorage.getItem(LBK(m)))||[]}catch(e){return[]}};
-const lbSeen={},BUILD='r5';
+const lbSeen={},BUILD='r6';
 let lbErr='',entryMode='main',lbMode='main',lbSort={k:'t',dir:1},lbNew=null,lbFrom='title',lbCache={list:[],online:false};
 const lbBase=()=>LB_URL.trim().replace(/\/+$/,'');
 async function lbGet(m){if(lbBase()){try{const c=new AbortController();setTimeout(()=>c.abort(),8000);const r=await fetch(lbBase()+'/'+LBP(m)+'.json?orderBy=%22$key%22&limitToLast=500',{signal:c.signal});if(!r.ok)throw 0;const o=await r.json()||{};return{list:Object.entries(o).map(([id,v])=>Object.assign({},v,{id})),online:true}}catch(e){}}return{list:lbLoad(m),online:false}}
@@ -35,12 +35,12 @@ async function showLB(from,mode){lbFrom=from;lbMode=mode||lbMode;lbSort=lbMode==
  $('win').hidden=true;$('title').hidden=true;$('lb').hidden=false;$('lbcamp').hidden=from==='title';$('lbback').textContent=from==='title'?'Back':'Main Menu';
  $('tabm').classList.toggle('on',lbMode==='main');$('taba').classList.toggle('on',lbMode==='arena');
  const m=lbMode;if(lbSeen[m]){lbCache=lbSeen[m];drawLB()}else{$('lbt').innerHTML='<tr><td>Loading...</td></tr>'}$('lbsub').textContent='Click a column to sort.';const got=await lbGet(m);if(m!==lbMode)return;lbCache=lbSeen[m]=got;if(lbNew&&!lbNew.id&&lbNew.w!==undefined===(m==='arena')&&!got.list.some(x=>x.d===lbNew.d&&x.n===lbNew.n))lbCache={online:got.online,list:got.list.concat(lbNew)};
- $('lbsub').textContent='Click a column to sort. '+(lbCache.online?'Online leaderboard: shared by everyone who plays.':lbBase()?'Could not reach the online leaderboard, showing scores saved in this browser.':'Scores are saved in this browser.');if(lbErr)$('lbsub').textContent=lbErr;$('lbsub').textContent+=' ['+GV+' '+BUILD+']';drawLB()}
+ $('lbsub').textContent='Click a column to sort. '+(lbCache.online?'Online leaderboard: shared by everyone who plays.':lbBase()?'Could not reach the online leaderboard, showing scores saved in this browser.':'Scores are saved in this browser.');if(lbErr)$('lbsub').textContent=lbErr;else if(lbNew&&lbNew.id)$('lbsub').textContent='Your score was saved online. '+$('lbsub').textContent;$('lbsub').textContent+=' ['+GV+' '+BUILD+']';drawLB()}
 function drawLB(){const cols=colsFor(lbMode),a=lbCache.list.slice().sort((x,y)=>{const v=(x[lbSort.k]||0)<(y[lbSort.k]||0)?-1:(x[lbSort.k]||0)>(y[lbSort.k]||0)?1:0;return v*lbSort.dir||x.t-y.t}).slice(0,50);
  const t=$('lbt');t.innerHTML='<tr><th>#</th>'+cols.map(c=>`<th data-k="${c[0]}" class="${lbSort.k===c[0]?'on':''}">${c[1]}${lbSort.k===c[0]?(lbSort.dir>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>'+
  (a.length?a.map((e,i)=>`<tr class="${lbNew&&((e.id&&e.id===lbNew.id)||(e.d===lbNew.d&&e.n===lbNew.n))?'me':''}"><td>${i+1}</td><td>${esc(e.n)}</td><td>${esc(e.h)}</td>${lbMode==='arena'?`<td>${+e.w||0}</td>`:''}<td>${fmtT(+e.t||0)}</td><td>${+e.g||0}</td><td>${+e.k||0}</td><td>${+e.l||0}</td><td>${esc(e.v||'-')}</td><td>${new Date(+e.d||0).toLocaleDateString()}</td></tr>`).join(''):`<tr><td colspan="${cols.length+1}">No heroes yet. Be the first.</td></tr>`);
  t.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(lbSort.k===k)lbSort.dir*=-1;else lbSort={k,dir:cols.find(c=>c[0]===k)[2]};drawLB()})}
-$('tabm').onclick=()=>{lbErr='';lbNew=null;showLB(lbFrom,'main')};$('taba').onclick=()=>{lbErr='';lbNew=null;showLB(lbFrom,'arena')};
+$('tabm').onclick=()=>{showLB(lbFrom,'main')};$('taba').onclick=()=>{showLB(lbFrom,'arena')};
 function campReturn(){$('lb').hidden=true;$('win').hidden=true;P.dead=false;P.hp=P.hpMax;P.mp=P.mpMax;P.inv=1;arenaOn=false;state='play';paused=false;fade=0;fadeDir=0;enter(0,1)}
 $('lbcamp').onclick=campReturn;
 $('lbback').onclick=()=>{$('lb').hidden=true;$('title').hidden=false;state='title';showBest()};

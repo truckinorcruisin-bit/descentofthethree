@@ -15,6 +15,7 @@ dbgEl.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.a;
  else if(a==='heal'){P.hp=P.hpMax;P.mp=P.mpMax;P.hpPot=POTMAX;P.mpPot=POTMAX}
  else if(a==='gold'){P.gold+=5000}
  else if(a==='go'){const d=+dd.value,l=+dl.value;P.unlocked=Math.max(P.unlocked,d);dbgClose();travel(()=>{enter(d,l)})}
+ else if(a==='ping'){if(!lbBase()){msg('Test: LB_URL is empty in config.js','#ff9a6a')}else{msg('Test: sending a test score...','#9ad0ff');lbPost({n:'TST',h:'Sean',t:60,g:1,k:1,l:1,d:Date.now(),w:1,v:'connection-test'},'arena').then(id=>msg('Test OK: Firebase accepted it ('+id+'). Check the Data tab, then delete it.','#8fe08f'),x=>msg('Test FAILED: '+(x.message||'could not reach the database'),'#ff7a7a'))}}
  else if(a==='online'){P.testOnline=!P.testOnline;document.getElementById('donl').textContent='Online saves: '+(P.testOnline?'ON':'off')}
  else if(a==='arena'){P.beat=true;dbgClose();travel(()=>arenaStart())}
  else if(a==='camp'){dbgClose();travel(()=>enter(0,1))}
