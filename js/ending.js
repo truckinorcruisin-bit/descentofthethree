@@ -5,7 +5,7 @@ const fmtT=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60
 const esc=s=>String(s).replace(/[^A-Za-z0-9 .\-]/g,'');
 const LBK=m=>m==='arena'?'dot-lba':'dot-lb',LBP=m=>m==='arena'?'arena':'scores';
 const lbLoad=m=>{try{return JSON.parse(localStorage.getItem(LBK(m)))||[]}catch(e){return[]}};
-const lbSeen={},BUILD='r4';
+const lbSeen={},BUILD='r5';
 let lbErr='',entryMode='main',lbMode='main',lbSort={k:'t',dir:1},lbNew=null,lbFrom='title',lbCache={list:[],online:false};
 const lbBase=()=>LB_URL.trim().replace(/\/+$/,'');
 async function lbGet(m){if(lbBase()){try{const c=new AbortController();setTimeout(()=>c.abort(),8000);const r=await fetch(lbBase()+'/'+LBP(m)+'.json?orderBy=%22$key%22&limitToLast=500',{signal:c.signal});if(!r.ok)throw 0;const o=await r.json()||{};return{list:Object.entries(o).map(([id,v])=>Object.assign({},v,{id})),online:true}}catch(e){}}return{list:lbLoad(m),online:false}}
@@ -17,7 +17,7 @@ function victory(){state='end';paused=false;P.beat=true;entryMode='main';
  const r=$('rollin');r.style.animation='none';void r.offsetWidth;r.style.animation='';r.onanimationend=showEntry}
 function showEntry(){$('roll').hidden=true;$('skip').hidden=true;$('entry').hidden=false;const s=stats(),ar=entryMode==='arena';
  $('etitle').textContent=ar?'Arena Over':'Name Your Legend';
- $('wstats').textContent=`${s.h} · ${ar?s.w+' rounds cleared · ':'Level '+s.l+' · '}${fmtT(s.t)} · ${s.g} gold · ${s.k} slain`+(P.cheat?' · TEST RUN: saved on this browser only':'');
+ $('wstats').textContent=`${s.h} · ${ar?s.w+' rounds cleared · ':'Level '+s.l+' · '}${fmtT(s.t)} · ${s.g} gold · ${s.k} slain`+(P.cheat?' · TEST RUN: online saving is off (see Test menu)':'');
  $('nm').value='';$('savescore').disabled=true;setTimeout(()=>$('nm').focus(),50)}
 $('skip').onclick=showEntry;
 $('nm').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');$('savescore').disabled=e.target.value.length!==3};
@@ -26,14 +26,15 @@ $('savescore').onclick=async()=>{lbSeen.main=lbSeen.arena=null;try{await doSave(
 async function doSave(){const n=$('nm').value;if(n.length!==3)return;$('savescore').disabled=true;const m=entryMode;
  const e=Object.assign({n,d:Date.now(),v:GV},stats());
  const a=lbLoad(m);a.push(e);try{localStorage.setItem(LBK(m),JSON.stringify(a))}catch(x){}lbNew=e;
- lbErr='';if(lbBase()&&!P.cheat){try{e.id=await lbPost(e,m)}catch(x){lbErr='Your score was NOT saved online: '+(x.message||'could not reach the database')+'. It is saved on this browser only.'}}showLB(m==='arena'?'arena':'win',m)}
+ lbErr='';if(P.cheat&&!P.testOnline)lbErr='Test run: this score is saved on this browser only, not online. (Test menu > "Online saves" lets test runs post to the shared board.)';
+ if(lbBase()&&(!P.cheat||P.testOnline)){try{e.id=await lbPost(e,m)}catch(x){lbErr='Your score was NOT saved online: '+(x.message||'could not reach the database')+'. It is saved on this browser only.'}}showLB(m==='arena'?'arena':'win',m)}
 $('skipsave').onclick=()=>{lbNew=null;showLB(entryMode==='arena'?'arena':'win',entryMode)};
 const C0=[['n','Name',1],['h','Hero',1]],C1=[['t','Time',1],['g','Gold',-1],['k','Kills',-1],['l','Level',-1],['v','Version',1],['d','Date',-1]];
 const colsFor=m=>m==='arena'?[...C0,['w','Rounds',-1],...C1]:[...C0,...C1];
 async function showLB(from,mode){lbFrom=from;lbMode=mode||lbMode;lbSort=lbMode==='arena'?{k:'w',dir:-1}:{k:'t',dir:1};
  $('win').hidden=true;$('title').hidden=true;$('lb').hidden=false;$('lbcamp').hidden=from==='title';$('lbback').textContent=from==='title'?'Back':'Main Menu';
  $('tabm').classList.toggle('on',lbMode==='main');$('taba').classList.toggle('on',lbMode==='arena');
- const m=lbMode;if(lbSeen[m]){lbCache=lbSeen[m];drawLB()}else{$('lbt').innerHTML='<tr><td>Loading...</td></tr>'}$('lbsub').textContent='Click a column to sort.';const got=await lbGet(m);if(m!==lbMode)return;lbCache=lbSeen[m]=got;
+ const m=lbMode;if(lbSeen[m]){lbCache=lbSeen[m];drawLB()}else{$('lbt').innerHTML='<tr><td>Loading...</td></tr>'}$('lbsub').textContent='Click a column to sort.';const got=await lbGet(m);if(m!==lbMode)return;lbCache=lbSeen[m]=got;if(lbNew&&!lbNew.id&&lbNew.w!==undefined===(m==='arena')&&!got.list.some(x=>x.d===lbNew.d&&x.n===lbNew.n))lbCache={online:got.online,list:got.list.concat(lbNew)};
  $('lbsub').textContent='Click a column to sort. '+(lbCache.online?'Online leaderboard: shared by everyone who plays.':lbBase()?'Could not reach the online leaderboard, showing scores saved in this browser.':'Scores are saved in this browser.');if(lbErr)$('lbsub').textContent=lbErr;$('lbsub').textContent+=' ['+GV+' '+BUILD+']';drawLB()}
 function drawLB(){const cols=colsFor(lbMode),a=lbCache.list.slice().sort((x,y)=>{const v=(x[lbSort.k]||0)<(y[lbSort.k]||0)?-1:(x[lbSort.k]||0)>(y[lbSort.k]||0)?1:0;return v*lbSort.dir||x.t-y.t}).slice(0,50);
  const t=$('lbt');t.innerHTML='<tr><th>#</th>'+cols.map(c=>`<th data-k="${c[0]}" class="${lbSort.k===c[0]?'on':''}">${c[1]}${lbSort.k===c[0]?(lbSort.dir>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>'+

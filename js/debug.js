@@ -15,6 +15,7 @@ dbgEl.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.a;
  else if(a==='heal'){P.hp=P.hpMax;P.mp=P.mpMax;P.hpPot=POTMAX;P.mpPot=POTMAX}
  else if(a==='gold'){P.gold+=5000}
  else if(a==='go'){const d=+dd.value,l=+dl.value;P.unlocked=Math.max(P.unlocked,d);dbgClose();travel(()=>{enter(d,l)})}
+ else if(a==='online'){P.testOnline=!P.testOnline;document.getElementById('donl').textContent='Online saves: '+(P.testOnline?'ON':'off')}
  else if(a==='arena'){P.beat=true;dbgClose();travel(()=>arenaStart())}
  else if(a==='camp'){dbgClose();travel(()=>enter(0,1))}
  else if(a==='end'){dbgClose();victory()}
