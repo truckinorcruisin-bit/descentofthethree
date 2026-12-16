@@ -66,6 +66,7 @@ js/render.js      Floor and wall tiles, torches, lighting, effects, the main dra
 js/hud.js         Orbs, skill bar, minimap, gear panel, skill icons
 js/config.js      Online leaderboard address (LB_URL)
 js/debug.js       Hidden test menu
+js/arena.js       Endless Arena (bonus mode after beating the game) and the shared boss spawner
 js/ending.js      Victory scroll, 3-letter name entry, Hall of Heroes leaderboard
 js/main.js        Title screen, respawn, main loop (loads last)
 ```
@@ -140,14 +141,14 @@ Add an entry to `CL` in `js/data.js`, a skill list in `FN` in `js/skills.js`, a 
 ### Camp, dungeons and bosses
 
 - **Camp and shop:** `js/camp.js`. Feckard Dain's art is in `drawCamp()`, his shop stock in `stockShop()` (prices and item level), potion prices in `potPrice()`, and his lines in `LORE`.
-- **Dungeons:** the `DUN` list in `js/data.js` holds all five. Each has a name, colours for floor, walls, torches and darkness, an enemy `pool` (plus a tougher `pool2` from level 3), boss names and boss colours. Add a sixth entry and a gate, and update the `5`s in `camp.js` and `update.js`.
-- **Levels and bosses:** every dungeon has 5 levels. Level 3 has a hard boss and level 5 a much harder one (`genLevel()` in `js/world.js`: more life, damage and speed, plus a bigger attack ring and more minions in `js/update.js`). Difficulty rises across all 25 levels (`depth` in `enter()` in `js/camp.js`).
+- **Dungeons:** the `DUN` list in `js/data.js` holds all five. Each has a name, colours for floor, walls, torches and darkness, an enemy `pool` (plus a tougher `pool2` from level 2), boss names and boss colours. Add a sixth entry and a gate, and update the `5`s in `camp.js` and `update.js`.
+- **Levels and bosses:** every dungeon has 4 levels (`LV` in `js/data.js`). Level 2 has a hard boss and level 4 a much harder one (`genLevel()` in `js/world.js`: more life, damage and speed, plus a bigger attack ring and more minions in `js/update.js`). Difficulty rises across all 25 levels (`depth` in `enter()` in `js/camp.js`).
 - **Boss attacks:** each boss has two signature moves in `BOSSMV` in `js/bosses.js` (poison pools, undertow, sandstorm, magma quake, hellfire rain, blizzard, starfall and so on). They are built from `hazard()` (ground zones with a warning circle), `fan()` and `bring()` (projectile fans and rings). Bosses have 2x health: change `boss.hpMax*=2` in `genLevel()` in `js/world.js`.
-- **Unlocking:** beating a level 5 boss unseals the next gate (`P.unlocked`). This lasts for the session only.
+- **Unlocking:** beating a level 4 boss unseals the next gate (`P.unlocked`). This lasts for the session only.
 
 ### Ending and leaderboard
 
-- **Ending text:** the `#rollin` block in `index.html` (scroll speed is `34s` in `css/style.css`). It plays when the Level 5 stairs of the fifth dungeon are used (`victory()` in `js/ending.js`).
+- **Ending text:** the `#rollin` block in `index.html` (scroll speed is `34s` in `css/style.css`). It plays when the last stairs of the fifth dungeon are used (`victory()` in `js/ending.js`).
 - **Leaderboard:** scores are stored in the browser under `dot-lb` (name, hero, play time, gold collected, kills, level, date). Columns are listed in `COLS` in `js/ending.js`; add a field to the saved entry and a column to extend it. It is per browser, not shared between players.
 - **Minimap portals:** the blue square is the camp portal, the purple one the way down (red while a boss still guards it). They appear once you have explored their spot (`drawMini()` in `js/hud.js`).
 - **Resuming levels:** leaving a dungeon through the camp portal stores that level (`stash()` in `js/camp.js`) and the gate returns you to it.
@@ -162,9 +163,17 @@ GitHub Pages cannot store data, so the shared leaderboard uses a free Firebase R
 4. Open the **Data** tab. At the top is your database address, like `https://descent-of-the-three-default-rtdb.firebaseio.com`. Copy it.
 5. Open `js/config.js`, paste the address between the quotes of `LB_URL`, and save. Push to GitHub as usual.
 
-After that the Hall of Heroes shows everyone's scores. If the database cannot be reached, the game falls back to scores saved in that browser. To remove a bad score, delete it in the Firebase **Data** tab.
+After that the Hall of Heroes shows everyone's scores. If you set this up before the Endless Arena existed, paste the new `firebase-rules.json` into the Rules tab again and publish; the arena scores need it. If the database cannot be reached, the game falls back to scores saved in that browser. To remove a bad score, delete it in the Firebase **Data** tab.
 
 Limits: it shows the 500 most recent scores. Because the game runs in the player's browser, a determined person could still post a fake score; the rules cap the values but cannot prove they were earned.
+
+### Endless Arena (bonus mode)
+
+After you beat the game, a purple portal called **The Arena** appears in the camp. It is one big room. Each round spawns the guardians of one act together (act 1, 2, 3, 4, 5), then the loop repeats. Loop 1 spawns the act's two bosses, loop 2 spawns the main boss plus two grunt bosses, loop 3 plus three, and so on (all in `js/arena.js`: `arenaStage()`). Bosses get 60% more life and 25% more damage per loop, plus a little more (5% life, 3% damage) every round. Monsters never drop potions in the arena. Instead 15 health and 15 resource potions are placed alternately around the walls (`genArena()`), and between rounds you only recover half your life and resource. The run ends when you fall or leave by the portal, and your score is rounds cleared. Scores go to the second tab of the Hall of Heroes (`arena` in the online database).
+
+### Version name
+
+`GAME_VERSION` in `js/config.js` is shown on the title screen and saved with every score, so the Hall of Heroes shows which version each score was set on. Change it each time you publish.
 
 ### Test menu (hidden)
 
