@@ -1,6 +1,6 @@
 'use strict';
 /* Camp hub: Feckard Dain's camp, the five dungeon gates, the shop, and travel between areas. */
-let shopOpen=false,shopStock=null,gateMsgT=0,lore='';
+let shopAsk=null,shopOpen=false,shopStock=null,gateMsgT=0,lore='';
 const NPC={x:0,y:0},ROMAN=['I','II','III','IV','V'];
 let CAMPFIRE={x:0,y:0},GATES=[];const ARENA={x:0,y:0};
 const LORE=['Five gates, and nothing kind behind any of them. Start with the mire.','Slay the guardian at the bottom and the next gate will unseal.','The deeper you go, the less the dead care about your feelings.','Buy a potion or two. I would rather sell you one than bury you.','The cold gate took my apprentice. I still hear the wind at night.'];
@@ -71,15 +71,19 @@ function stockShop(){shopStock=[];const d=(P.maxD||1)+1;for(let i=0;i<5;i++){con
 function campTalk(){if(dun||P.dead)return;if(dist(P,NPC)<170){shopOpen=!shopOpen;if(shopOpen){if(!shopStock)stockShop();lore=pick(LORE)}}else msg('Walk closer to Feckard Dain.','#9b8a6e')}
 function npcTap(sx,sy){const w=toWorld(sx,sy);if(Math.hypot(w.x-NPC.x,w.y-NPC.y+6)<36){campTalk();return true}return false}
 const potPrice=()=>25+P.lvl*3;
+function shopBuy(s){P.gold-=s.price;s.sold=true;const old=P.gear[s.it.slot];if(old)P.gold+=Math.round(5+score(old)*.8);
+ P.gear[s.it.slot]=s.it;recalc();msg(`Bought ${s.it.name}`,RAR[s.it.rar].c);sfx('pick')}
 function shopClick(id){
- if(id==='shopx'){shopOpen=false;return}
+ if(id==='shopblk')return;
+ if(id==='shopno'){shopAsk=null;return}
+ if(id==='shopyes'){const s=shopStock&&shopStock[shopAsk];shopAsk=null;if(!s||s.sold)return;if(P.gold<s.price){msg('Not enough gold','#ff9a6a');return}shopBuy(s);return}
+ if(id==='shopx'){shopAsk=null;shopOpen=false;return}
  if(id==='shophp'||id==='shopmp'){if((id==='shophp'?P.hpPot:P.mpPot)>=POTMAX){msg('You can only carry '+POTMAX+' of each potion','#ff9a6a');return}if(P.gold<potPrice()){msg('Not enough gold','#ff9a6a');return}P.gold-=potPrice();if(id==='shophp')P.hpPot++;else P.mpPot++;sfx('pick');return}
  const s=shopStock&&shopStock[+id.slice(4)];if(!s||s.sold)return;if(P.gold<s.price){msg('Not enough gold','#ff9a6a');return}
- P.gold-=s.price;s.sold=true;const old=P.gear[s.it.slot];if(old)P.gold+=Math.round(5+score(old)*.8);
- P.gear[s.it.slot]=s.it;recalc();msg(`Bought ${s.it.name}`,RAR[s.it.rar].c);sfx('pick')}
+ if(P.gear[s.it.slot])shopAsk=+id.slice(4);else shopBuy(s)}
 function fit(t,w){let s=t;while(g.measureText(s).width>w&&s.length>4)s=s.slice(0,-2);return s===t?t:s+'...'}
 function campHUD(){
- if(!shopOpen){if(dist(P,NPC)<170&&!P.dead)shadowText(touchMode?'Tap Feckard to trade':'Press F or click Feckard to trade',VW/2,VH*.7,`italic 400 15px ${FB}`,'#e9dcc0','center');return}
+ if(!shopOpen){shopAsk=null;if(dist(P,NPC)<170&&!P.dead)shadowText(touchMode?'Tap Feckard to trade':'Press F or click Feckard to trade',VW/2,VH*.7,`italic 400 15px ${FB}`,'#e9dcc0','center');return}
  const w=Math.min(470,VW-16),x=(VW-w)/2,rh=clamp((VH-170)/7.2,30,46),h=84+rh*7+8,y=Math.max(6,(VH-h-(touchMode?0:84))/2);
  g.fillStyle='rgba(14,9,7,.96)';g.fillRect(x,y,w,h);g.strokeStyle='#8a6a44';g.lineWidth=2;g.strokeRect(x,y,w,h);
  shadowText('Feckard Dain',x+14,y+26,`700 17px ${FD}`,'#ffd24a');shadowText(`${P.gold} gold`,x+w-44,y+26,`600 14px ${FD}`,'#e8c24a','right');
@@ -97,4 +101,25 @@ function campHUD(){
    g.font=`400 11px ${FB}`;shadowText(pre,rx+10,cy+12,`400 11px ${FB}`,d>=0?'#8fd86a':'#e07a6a');const pw=g.measureText(pre).width;
    const t=[(it.s.dmg?`${it.s.dmg} dmg`:''),(it.s.armor?`${it.s.armor} armor`:''),...it.lines].filter(Boolean).join(' - ');g.font=`400 11px ${FB}`;shadowText(fit(t,rw-90-pw),rx+10+pw,cy+12,`400 11px ${FB}`,'#9b8a6e')}
   shadowText(r.s&&r.s.sold?'Sold':`${r.pr}g`,rx+rw-10,cy+5,`600 14px ${FD}`,ok?'#e8c24a':'#7a6a5a','right');g.globalAlpha=1});
- shadowText('Gear you buy replaces your current piece, which Feckard buys back.',x+w/2,y+h-8,`italic 400 11px ${FB}`,'#7a6a5a','center')}
+ shadowText('Gear you buy replaces your current piece, which Feckard buys back.',x+w/2,y+h-8,`italic 400 11px ${FB}`,'#7a6a5a','center');
+ if(shopAsk!==null)shopConfirm()}
+function shopConfirm(){
+ const s=shopStock[shopAsk];if(!s){shopAsk=null;return}
+ const it=s.it,old=P.gear[it.slot];if(!old){shopAsk=null;return}
+ const w=Math.min(400,VW-24),h=232,x=(VW-w)/2,y=Math.max(10,(VH-h)/2);
+ buttons.push({id:'shopblk',x:VW/2,y:VH/2,w:VW*2,h:VH*2});
+ g.fillStyle='rgba(0,0,0,.62)';g.fillRect(0,0,VW,VH);
+ g.fillStyle='rgba(18,12,9,.98)';g.fillRect(x,y,w,h);g.strokeStyle='#8a6a44';g.lineWidth=2;g.strokeRect(x,y,w,h);
+ const cx=x+w/2,dn=RAR[it.rar].m<RAR[old.rar].m,d=Math.round(score(it)-score(old)),bb=Math.round(5+score(old)*.8);
+ shadowText('Replace your '+it.slot+'?',cx,y+28,`700 17px ${FD}`,'#e8742c','center');
+ shadowText('Buying',cx,y+54,`italic 400 12px ${FB}`,'#9b8a6e','center');
+ g.font=`700 16px ${FB}`;shadowText(fit(it.name+' ('+RAR[it.rar].n+')',w-24),cx,y+74,`700 16px ${FB}`,RAR[it.rar].c,'center');
+ shadowText('will replace your current',cx,y+98,`italic 400 12px ${FB}`,'#9b8a6e','center');
+ g.font=`700 16px ${FB}`;shadowText(fit(old.name+' ('+RAR[old.rar].n+')',w-24),cx,y+118,`700 16px ${FB}`,RAR[old.rar].c,'center');
+ shadowText(`${d>=0?'+':''}${d} power  -  costs ${s.price}g, Feckard pays ${bb}g for yours`,cx,y+142,`400 12px ${FB}`,d>=0?'#8fd86a':'#e07a6a','center');
+ if(dn)shadowText('Warning: this is a LOWER rarity than what you wear!',cx,y+160,`700 12px ${FB}`,'#ff6a5a','center');
+ const bw=(w-48)/2,by=y+h-30;
+ buttons.push({id:'shopyes',x:x+16+bw/2,y:by,w:bw,h:36},{id:'shopno',x:x+w-16-bw/2,y:by,w:bw,h:36});
+ g.fillStyle=dn?'#5a1a14':'#2a4a1c';g.fillRect(x+16,by-18,bw,36);g.strokeStyle=dn?'#ff6a5a':'#8fd86a';g.lineWidth=1.5;g.strokeRect(x+16,by-18,bw,36);
+ g.fillStyle='#2a1c14';g.fillRect(x+w-16-bw,by-18,bw,36);g.strokeStyle='#8a6a44';g.strokeRect(x+w-16-bw,by-18,bw,36);
+ shadowText('Yes, buy',x+16+bw/2,by+5,`700 14px ${FD}`,'#e9dcc0','center');shadowText('No, keep mine',x+w-16-bw/2,by+5,`700 14px ${FD}`,'#e9dcc0','center')}

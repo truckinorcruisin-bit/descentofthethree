@@ -33,7 +33,7 @@ const up=e=>{if(e.pointerId===joy.id){joy.id=null;joy.dx=joy.dy=0}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
  if(keys[k]&&k!==' ')return;keys[k]=true;if(state!=='play')return;
- if(k>='1'&&k<='4')tryCast(+k-1);else if(k==='q')drink('hp');else if(k==='e')drink('mp');else if(k==='c')showChar=!showChar;else if(k==='f')campTalk();else if(k==='escape'||k==='p'){if(shopOpen)shopOpen=false;else paused=!paused}});
+ if(k>='1'&&k<='4')tryCast(+k-1);else if(k==='q')drink('hp');else if(k==='e')drink('mp');else if(k==='c')showChar=!showChar;else if(k==='f')campTalk();else if(k==='escape'||k==='p'){if(shopAsk!==null)shopAsk=null;else if(shopOpen)shopOpen=false;else paused=!paused}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouse.down=false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')paused=true});

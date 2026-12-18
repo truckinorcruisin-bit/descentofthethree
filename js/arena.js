@@ -24,9 +24,13 @@ function genArena(){
 
 function arenaStage(){
  const s=AR.cleared,act=s%5+1,loop=Math.floor(s/5)+1;dun=act;TH=DUN[act-1];depth=act*5;
- const hm=(1+.6*(loop-1))*(1+.05*s),dm=(1+.25*(loop-1))*(1+.03*s),n=loop+1,gap=Math.min(4*T,30*T/n);let main=null;
+ const n=loop+1,gap=Math.min(4*T,30*T/n);let main=null;
+ /* Difficulty is set per ROUND, so it only ever goes up. Rounds 1-5 keep their old values; after that each round is 12% tougher in health and 6% in damage than the one before, whichever act it is. */
+ const base=a=>{const d0=depth;depth=a*5;const t=spawnBoss(a,true,0,0);depth=d0;enemies.splice(enemies.indexOf(t),1);return t};
+ let H,D;if(s<5){const m=base(act);H=m.hpMax*Math.pow(1.05,s);D=m.dmg*Math.pow(1.03,s)}
+ else{const m=base(5);H=m.hpMax*Math.pow(1.05,4)*Math.pow(1.12,s-4);D=m.dmg*Math.pow(1.03,4)*Math.pow(1.06,s-4)}
  for(let i=0;i<n;i++){const x=32*T+(i-(n-1)/2)*gap,y=(i%2?21:19)*T;
-  const b=spawnBoss(act,i===0,x,y);b.hp=b.hpMax*=hm;b.dmg*=dm;b.aggro=true;b.mCd=2+i*.7;if(i===0)main=b}
+  const b=spawnBoss(act,i===0,x,y);b.hp=b.hpMax=i===0?H:H*.435;b.dmg=i===0?D:D*.69;b.aggro=true;b.mCd=2+i*.7;if(i===0)main=b}
  boss=main;shake=10;sfx('boom');
  banner={t:3.2,txt:main.name,sub:`Round ${s+1} · Act ${act}${loop>1?' · Loop '+loop:''} · ${n} guardians`}}
 

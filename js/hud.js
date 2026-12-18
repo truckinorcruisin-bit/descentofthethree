@@ -71,10 +71,14 @@ function drawHUD(){
  if(paused){g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,VW,VH);shadowText('Paused',VW/2,VH/2,`700 36px ${FD}`,'#e8742c','center');shadowText(touchMode?'Tap to resume':'Press Esc or click to resume',VW/2,VH/2+30,`italic 400 16px ${FB}`,'#e9dcc0','center')}
 }
 function drawChar(){
- const w=Math.min(430,VW-24),x=(VW-w)/2,y=Math.max(12,VH*.08),h=Math.min(VH-24,420);g.fillStyle='rgba(14,9,7,.94)';g.fillRect(x,y,w,h);g.strokeStyle='#8a6a44';g.lineWidth=2;g.strokeRect(x,y,w,h);
+ const cmp=touchMode||VW<680;let w=Math.min(430,VW-24),x=(VW-w)/2,y=Math.max(12,VH*.08),h=Math.min(VH-24,420);
+ /* phone layouts: keep the C / pause buttons (top right, y~134) uncovered */
+ if(cmp&&VH>=520){y=134+17+10;h=Math.min(VH-y-10,420)}else if(cmp){w=Math.min(430,VW-120);x=12;y=12;h=VH-24}
+ g.fillStyle='rgba(14,9,7,.94)';g.fillRect(x,y,w,h);g.strokeStyle='#8a6a44';g.lineWidth=2;g.strokeRect(x,y,w,h);
  shadowText(`${P.c.name}, ${P.c.role}`,x+16,y+28,`700 18px ${FD}`,'#e8742c');
  const st=[['Level',P.lvl],['Damage',Math.round(dmgNow())],['Armor',Math.round(armorNow())],['Life',P.hpMax],[P.c.res,P.mpMax],['Crit',Math.round(critNow()*100)+'%'],['Speed',Math.round(speedNow())],['Leech',P.g.leech+'%']];
  st.forEach((s,i)=>{const cx=x+16+(i%4)*((w-32)/4),cy=y+58+Math.floor(i/4)*34;shadowText(s[0],cx,cy,`400 12px ${FB}`,'#9b8a6e');shadowText(String(s[1]),cx,cy+16,`600 15px ${FD}`,'#e9dcc0')});
  let yy=y+140;for(const sl of SLOTS){const it=P.gear[sl];shadowText(sl.toUpperCase(),x+16,yy,`600 11px ${FD}`,'#9b8a6e');
   if(it){shadowText(it.name,x+16,yy+17,`600 14px ${FB}`,RAR[it.rar].c);const t=[(it.s.dmg?`${it.s.dmg} dmg`:''),(it.s.armor?`${it.s.armor} armor`:''),...it.lines].filter(Boolean).join(' · ');g.font=`400 12px ${FB}`;shadowText(t,x+16,yy+33,`400 12px ${FB}`,'#bfae8a')}else shadowText('Empty',x+16,yy+17,`italic 400 14px ${FB}`,'#5b4332');yy+=54}
- shadowText(touchMode?'Tap C to close':'Press C to close',x+w-14,y+h-12,`italic 400 12px ${FB}`,'#9b8a6e','right')}
+ buttons.push({id:'char',x:x+w-22,y:y+22,r:16});g.strokeStyle='#8a6a44';g.lineWidth=1.5;g.beginPath();g.arc(x+w-22,y+22,15,0,7);g.stroke();g.strokeStyle='#e9dcc0';g.lineWidth=2;g.beginPath();g.moveTo(x+w-28,y+16);g.lineTo(x+w-16,y+28);g.moveTo(x+w-16,y+16);g.lineTo(x+w-28,y+28);g.stroke();
+ shadowText(touchMode?'Tap C or X to close':'Press C to close',x+w-14,y+h-12,`italic 400 12px ${FB}`,'#9b8a6e','right')}
