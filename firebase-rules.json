@@ -37,6 +37,15 @@
         "v": {
           ".validate": "newData.isString() && newData.val().length<=30"
         },
+        "c": {
+          ".validate": "newData.isString() && newData.val().length<=40"
+        },
+        "r": {
+          ".validate": "newData.isString() && newData.val().length<=40"
+        },
+        "cc": {
+          ".validate": "newData.isString() && newData.val().length<=40"
+        },
         "$other": {
           ".validate": false
         }
@@ -80,6 +89,15 @@
         },
         "w": {
           ".validate": "newData.isNumber() && newData.val()>=1 && newData.val()<=100000"
+        },
+        "c": {
+          ".validate": "newData.isString() && newData.val().length<=40"
+        },
+        "r": {
+          ".validate": "newData.isString() && newData.val().length<=40"
+        },
+        "cc": {
+          ".validate": "newData.isString() && newData.val().length<=40"
         },
         "$other": {
           ".validate": false
