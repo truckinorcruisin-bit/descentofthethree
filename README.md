@@ -70,6 +70,7 @@ js/arena.js       Endless Arena (bonus mode after beating the game) and the shar
 js/ending.js      Victory scroll, 3-letter name entry, Hall of Heroes leaderboard
 js/procs.js       The 10 on-attack special spells for crafted items
 js/forge.js       Feckard's Forge: crafting UI, prices and attribute values
+js/talk.js        Feckard's dialogue: quest hints and chat (edit the lists at the top)
 js/main.js        Title screen, respawn, main loop (loads last)
 ```
 
@@ -179,9 +180,14 @@ In Feckard's shop press **Forge >**. Pick an item type (weapon, armor, helm, boo
 - **Powers:** pick any of 8 types (life, resource, damage %, flat damage, armor, crit, move speed, life leech). Each costs 5,000g, rolls Good / Better / Best (60% / 30% / 10%), and an item holds up to 5, one of each type.
 - **Reroll:** re-roll any power's value for 5,000g (it can go down as well as up).
 - **Special:** 20,000g adds a random on-attack spell from 10 (Fire Wall, Storm of Swords, Chain Lightning, Frost Nova, Meteor, Poison Cloud, Blood Nova, Shockwave, Arcane Missiles, Thunderstrike). It fires on 25% of basic attacks and 35% of skill casts. A new random spell costs 10,000g.
+- **Naming and color:** crafted items show in green and are named "[Hero]'s [item] of [power]", for example "Sean's staff of destruction". The name follows the item's best-rolled power (`CNAME` in `js/forge.js`).
 - **Tuning:** all prices, odds and values are in `CRAFT` and `CAFF` at the top of `js/forge.js`. Spells are in `js/procs.js`.
 
 Acts 3, 4 and 5 regular monsters have 1.5x, 2x and 2.6x life (`spawn()` in `js/world.js`).
+
+### Talking to Feckard
+
+In the shop press **Talk**. "Talk about quests" follows your progress (which gate you are on, which guardian is next), then rotates through lore for that gate and tips. "Talk about life" gives random flavour. All the lines live in the lists at the top of `js/talk.js` (`DLORE`, `TIPS`, `LIFE`).
 
 ### Player location on the leaderboard
 
