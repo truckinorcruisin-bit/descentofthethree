@@ -44,7 +44,7 @@ function genLevel(){
 }
 
 function spawn(k,x,y,elite,name){
- const t=ET[k],hm=1+.45*(depth-1),dm=1+.28*(depth-1);
+ const t=ET[k],hm=(1+.45*(depth-1))*(k==='boss'?1:[1,1,1.5,2,2.6][(dun||1)-1]),dm=1+.28*(depth-1);/* acts 3-5: regular monsters have 1.5x / 2x / 2.6x life */
  const e={k,t,x,y,r:t.r,hp:t.hp*hm,dmg:t.dmg*dm,spd:t.spd,cd:rnd(.2,1),aggro:false,slow:0,stun:0,flash:0,face:0,kx:0,ky:0,elite:!!elite,boss:k==='boss',name:name||t.n,ph:rnd(0,6),atk:0,wind:0,charge:0,chCd:4,slCd:5,summ:false};
  if(elite){e.hp*=3;e.dmg*=1.4;e.r*=1.2;e.name=pick(['Gnarl','Vex','Mord','Skorn','Brakk','Ilth'])+' the '+t.n}
  

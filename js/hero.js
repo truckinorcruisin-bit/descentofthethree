@@ -7,7 +7,7 @@ function newHero(id){const c=CL[id];
  recalc();P.hp=P.hpMax;P.mp=id==='mikey'?P.mpMax*.5:P.mpMax;P.unlocked=1;P.beat=false;P.cheat=false;P.testOnline=false;P.prog={};SAVED={};P.playT=0;P.goldEarned=0;P.maxD=1;shopStock=null;enemies=[];msgs=[];enter(0,1);
  msg('Speak to Feckard Dain (click him or press F) before you descend.','#9b8a6e')}
 function recalc(){const g2={dmg:0,armor:0,dmgPct:0,hp:0,mp:0,crit:0,move:0,leech:0};
- for(const k in P.gear){const s=P.gear[k].s;for(const a in s)g2[a]+=s[a]}P.g=g2;const c=P.c,L=P.lvl-1;
+ P.procs=[];for(const k in P.gear){const s=P.gear[k].s;for(const a in s)g2[a]+=s[a];if(P.gear[k].sp)P.procs.push(P.gear[k].sp)}P.g=g2;const c=P.c,L=P.lvl-1;
  P.hpMax=Math.round(c.hp+c.hpL*L+g2.hp);P.mpMax=Math.round(c.mp+c.mpL*L+g2.mp);P.baseDmg=c.dmg+c.dmgL*L+g2.dmg;
  P.hp=Math.min(P.hp||P.hpMax,P.hpMax);P.mp=Math.min(P.mp||P.mpMax,P.mpMax)}
 const dmgNow=()=>P.baseDmg*(1+P.g.dmgPct/100+(P.war>0?.4:0));

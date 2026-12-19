@@ -1,6 +1,6 @@
 'use strict';
 /* Camp hub: Feckard Dain's camp, the five dungeon gates, the shop, and travel between areas. */
-let shopAsk=null,shopOpen=false,shopStock=null,gateMsgT=0,lore='';
+let shopTab='buy',shopAsk=null,shopOpen=false,shopStock=null,gateMsgT=0,lore='';
 const NPC={x:0,y:0},ROMAN=['I','II','III','IV','V'];
 let CAMPFIRE={x:0,y:0},GATES=[];const ARENA={x:0,y:0};
 const LORE=['Five gates, and nothing kind behind any of them. Start with the mire.','Slay the guardian at the bottom and the next gate will unseal.','The deeper you go, the less the dead care about your feelings.','Buy a potion or two. I would rather sell you one than bury you.','The cold gate took my apprentice. I still hear the wind at night.'];
@@ -77,17 +77,18 @@ function shopClick(id){
  if(id==='shopblk')return;
  if(id==='shopno'){shopAsk=null;return}
  if(id==='shopyes'){const s=shopStock&&shopStock[shopAsk];shopAsk=null;if(!s||s.sold)return;if(P.gold<s.price){msg('Not enough gold','#ff9a6a');return}shopBuy(s);return}
- if(id==='shopx'){shopAsk=null;shopOpen=false;return}
+ if(id==='shopx'){shopAsk=null;fgAsk=false;shopOpen=false;return}
  if(id==='shophp'||id==='shopmp'){if((id==='shophp'?P.hpPot:P.mpPot)>=POTMAX){msg('You can only carry '+POTMAX+' of each potion','#ff9a6a');return}if(P.gold<potPrice()){msg('Not enough gold','#ff9a6a');return}P.gold-=potPrice();if(id==='shophp')P.hpPot++;else P.mpPot++;sfx('pick');return}
  const s=shopStock&&shopStock[+id.slice(4)];if(!s||s.sold)return;if(P.gold<s.price){msg('Not enough gold','#ff9a6a');return}
  if(P.gear[s.it.slot])shopAsk=+id.slice(4);else shopBuy(s)}
 function fit(t,w){let s=t;while(g.measureText(s).width>w&&s.length>4)s=s.slice(0,-2);return s===t?t:s+'...'}
 function campHUD(){
- if(!shopOpen){shopAsk=null;if(dist(P,NPC)<170&&!P.dead)shadowText(touchMode?'Tap Feckard to trade':'Press F or click Feckard to trade',VW/2,VH*.7,`italic 400 15px ${FB}`,'#e9dcc0','center');return}
+ if(!shopOpen){shopAsk=null;shopTab='buy';fgAsk=false;if(dist(P,NPC)<170&&!P.dead)shadowText(touchMode?'Tap Feckard to trade':'Press F or click Feckard to trade',VW/2,VH*.7,`italic 400 15px ${FB}`,'#e9dcc0','center');return}
+ if(shopTab==='craft'){forgeHUD();return}
  const w=Math.min(470,VW-16),x=(VW-w)/2,rh=clamp((VH-170)/7.2,30,46),h=84+rh*7+8,y=Math.max(6,(VH-h-(touchMode?0:84))/2);
  g.fillStyle='rgba(14,9,7,.96)';g.fillRect(x,y,w,h);g.strokeStyle='#8a6a44';g.lineWidth=2;g.strokeRect(x,y,w,h);
  shadowText('Feckard Dain',x+14,y+26,`700 17px ${FD}`,'#ffd24a');shadowText(`${P.gold} gold`,x+w-44,y+26,`600 14px ${FD}`,'#e8c24a','right');
- buttons.push({id:'shopx',x:x+w-18,y:y+18,r:13});g.strokeStyle='#8a6a44';g.lineWidth=1.5;g.beginPath();g.arc(x+w-18,y+18,13,0,7);g.stroke();shadowText('X',x+w-18,y+23,`600 13px ${FD}`,'#e9dcc0','center');
+ buttons.push({id:'shopx',x:x+w-18,y:y+18,r:13});g.strokeStyle='#8a6a44';g.lineWidth=1.5;g.beginPath();g.arc(x+w-18,y+18,13,0,7);g.stroke();shadowText('X',x+w-18,y+23,`600 13px ${FD}`,'#e9dcc0','center');fgBtn('fg:open',x+176,y+20,92,24,'Forge >','#ff8a2a',true);
  g.font=`italic 400 13px ${FB}`;const m=lore.length>46?lore.indexOf(' ',lore.length>>1):-1,l1=m>0?lore.slice(0,m):lore,l2=m>0?lore.slice(m+1):'';
  shadowText(l1,x+14,y+47,`italic 400 13px ${FB}`,'#bfae8a');if(l2)shadowText(l2,x+14,y+62,`italic 400 13px ${FB}`,'#bfae8a');
  const rows=[{id:'shophp',n:'Health Potion',sub:'Restores 45% of your life',pr:potPrice()},{id:'shopmp',n:`${P.c.res} Potion`,sub:`Restores half your ${P.c.res.toLowerCase()}`,pr:potPrice()}];
@@ -117,7 +118,8 @@ function shopConfirm(){
  shadowText('will replace your current',cx,y+98,`italic 400 12px ${FB}`,'#9b8a6e','center');
  g.font=`700 16px ${FB}`;shadowText(fit(old.name+' ('+RAR[old.rar].n+')',w-24),cx,y+118,`700 16px ${FB}`,RAR[old.rar].c,'center');
  shadowText(`${d>=0?'+':''}${d} power  -  costs ${s.price}g, Feckard pays ${bb}g for yours`,cx,y+142,`400 12px ${FB}`,d>=0?'#8fd86a':'#e07a6a','center');
- if(dn)shadowText('Warning: this is a LOWER rarity than what you wear!',cx,y+160,`700 12px ${FB}`,'#ff6a5a','center');
+ if(dn)shadowText('Warning: this is a LOWER rarity than what you wear!',cx,y+158,`700 12px ${FB}`,'#ff6a5a','center');
+ if(old.crafted)shadowText('Warning: this is your CRAFTED item. Its powers will be lost!',cx,y+174,`700 12px ${FB}`,'#ff6a5a','center');
  const bw=(w-48)/2,by=y+h-30;
  buttons.push({id:'shopyes',x:x+16+bw/2,y:by,w:bw,h:36},{id:'shopno',x:x+w-16-bw/2,y:by,w:bw,h:36});
  g.fillStyle=dn?'#5a1a14':'#2a4a1c';g.fillRect(x+16,by-18,bw,36);g.strokeStyle=dn?'#ff6a5a':'#8fd86a';g.lineWidth=1.5;g.strokeRect(x+16,by-18,bw,36);

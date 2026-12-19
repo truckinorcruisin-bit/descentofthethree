@@ -17,4 +17,4 @@ function genItem(d,bonus,minRar){
  if(rar===3)name=pick(UNI[slot]);
  return {slot,name,rar,s,lines,base};
 }
-const score=it=>(it?(it.s.dmg||0)*3+(it.s.armor||0)*1.2+(it.s.dmgPct||0)*2+(it.s.hp||0)*.35+(it.s.mp||0)*.25+(it.s.crit||0)*3+(it.s.move||0)*2+(it.s.leech||0)*5:0);
+const score=it=>(it?(it.s.dmg||0)*3+(it.s.armor||0)*1.2+(it.s.dmgPct||0)*2+(it.s.hp||0)*.35+(it.s.mp||0)*.25+(it.s.crit||0)*3+(it.s.move||0)*2+(it.s.leech||0)*5+(it.sp?150:0):0);

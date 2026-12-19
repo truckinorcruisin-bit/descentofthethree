@@ -4,7 +4,7 @@
 function stepTo(ent,tx,ty,field,sp,dt){let wx=tx,wy=ty;if(field&&!los(ent,{x:tx,y:ty})){const w=flowDir(field,ent.x,ent.y);if(w){wx=w.x;wy=w.y}}
  const a=Math.atan2(wy-ent.y,wx-ent.x),d=Math.hypot(wx-ent.x,wy-ent.y),st=Math.min(sp*dt,d);moveEnt(ent,Math.cos(a)*st,Math.sin(a)*st);ent.face=a;return Math.hypot(tx-ent.x,ty-ent.y)}
 function updPlayer(dt){
- for(let i=0;i<4;i++)P.cd[i]-=dt;P.atkCd-=dt;P.potCd-=dt;P.inv-=dt;P.hitT=(P.hitT||0)-dt;P.war-=dt;
+ for(let i=0;i<4;i++)P.cd[i]-=dt;P.atkCd-=dt;P.pcd=(P.pcd||0)-dt;P.potCd-=dt;P.inv-=dt;P.hitT=(P.hitT||0)-dt;P.war-=dt;
  if(P.shieldT>0){P.shieldT-=dt;if(P.shieldT<=0)P.shield=0}
  const regen=P.id==='mikey'?.4:1+P.lvl*.1;P.mp=Math.min(P.mpMax,P.mp+regen*dt);P.hp=Math.min(P.hpMax,P.hp+(.6+P.lvl*.15)*dt);
  if(P.swing){P.swing.t-=dt;if(P.swing.t<=0)P.swing=null}
