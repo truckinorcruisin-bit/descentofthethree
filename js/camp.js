@@ -85,10 +85,11 @@ function fit(t,w){let s=t;while(g.measureText(s).width>w&&s.length>4)s=s.slice(0
 function campHUD(){
  if(!shopOpen){shopAsk=null;shopTab='buy';fgAsk=false;if(dist(P,NPC)<170&&!P.dead)shadowText(touchMode?'Tap Feckard to trade':'Press F or click Feckard to trade',VW/2,VH*.7,`italic 400 15px ${FB}`,'#e9dcc0','center');return}
  if(shopTab==='craft'){forgeHUD();return}
+ if(shopTab==='talk'){talkHUD();return}
  const w=Math.min(470,VW-16),x=(VW-w)/2,rh=clamp((VH-170)/7.2,30,46),h=84+rh*7+8,y=Math.max(6,(VH-h-(touchMode?0:84))/2);
  g.fillStyle='rgba(14,9,7,.96)';g.fillRect(x,y,w,h);g.strokeStyle='#8a6a44';g.lineWidth=2;g.strokeRect(x,y,w,h);
  shadowText('Feckard Dain',x+14,y+26,`700 17px ${FD}`,'#ffd24a');shadowText(`${P.gold} gold`,x+w-44,y+26,`600 14px ${FD}`,'#e8c24a','right');
- buttons.push({id:'shopx',x:x+w-18,y:y+18,r:13});g.strokeStyle='#8a6a44';g.lineWidth=1.5;g.beginPath();g.arc(x+w-18,y+18,13,0,7);g.stroke();shadowText('X',x+w-18,y+23,`600 13px ${FD}`,'#e9dcc0','center');fgBtn('fg:open',x+176,y+20,92,24,'Forge >','#ff8a2a',true);
+ buttons.push({id:'shopx',x:x+w-18,y:y+18,r:13});g.strokeStyle='#8a6a44';g.lineWidth=1.5;g.beginPath();g.arc(x+w-18,y+18,13,0,7);g.stroke();shadowText('X',x+w-18,y+23,`600 13px ${FD}`,'#e9dcc0','center');fgBtn('fg:open',x+166,y+20,52,24,'Forge','#ff8a2a',true);fgBtn('fg:talk',x+222,y+20,48,24,'Talk','#ffd24a',true);
  g.font=`italic 400 13px ${FB}`;const m=lore.length>46?lore.indexOf(' ',lore.length>>1):-1,l1=m>0?lore.slice(0,m):lore,l2=m>0?lore.slice(m+1):'';
  shadowText(l1,x+14,y+47,`italic 400 13px ${FB}`,'#bfae8a');if(l2)shadowText(l2,x+14,y+62,`italic 400 13px ${FB}`,'#bfae8a');
  const rows=[{id:'shophp',n:'Health Potion',sub:'Restores 45% of your life',pr:potPrice()},{id:'shopmp',n:`${P.c.res} Potion`,sub:`Restores half your ${P.c.res.toLowerCase()}`,pr:potPrice()}];
@@ -116,7 +117,7 @@ function shopConfirm(){
  shadowText('Buying',cx,y+54,`italic 400 12px ${FB}`,'#9b8a6e','center');
  g.font=`700 16px ${FB}`;shadowText(fit(it.name+' ('+RAR[it.rar].n+')',w-24),cx,y+74,`700 16px ${FB}`,RAR[it.rar].c,'center');
  shadowText('will replace your current',cx,y+98,`italic 400 12px ${FB}`,'#9b8a6e','center');
- g.font=`700 16px ${FB}`;shadowText(fit(old.name+' ('+RAR[old.rar].n+')',w-24),cx,y+118,`700 16px ${FB}`,RAR[old.rar].c,'center');
+ g.font=`700 16px ${FB}`;shadowText(fit(old.name+' ('+itRar(old)+')',w-24),cx,y+118,`700 16px ${FB}`,itCol(old),'center');
  shadowText(`${d>=0?'+':''}${d} power  -  costs ${s.price}g, Feckard pays ${bb}g for yours`,cx,y+142,`400 12px ${FB}`,d>=0?'#8fd86a':'#e07a6a','center');
  if(dn)shadowText('Warning: this is a LOWER rarity than what you wear!',cx,y+158,`700 12px ${FB}`,'#ff6a5a','center');
  if(old.crafted)shadowText('Warning: this is your CRAFTED item. Its powers will be lost!',cx,y+174,`700 12px ${FB}`,'#ff6a5a','center');
