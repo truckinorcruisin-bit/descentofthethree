@@ -68,6 +68,8 @@ js/config.js      Online leaderboard address (LB_URL)
 js/debug.js       Hidden test menu
 js/arena.js       Endless Arena (bonus mode after beating the game) and the shared boss spawner
 js/ending.js      Victory scroll, 3-letter name entry, Hall of Heroes leaderboard
+js/procs.js       The 10 on-attack special spells for crafted items
+js/forge.js       Feckard's Forge: crafting UI, prices and attribute values
 js/main.js        Title screen, respawn, main loop (loads last)
 ```
 
@@ -170,6 +172,16 @@ Limits: it shows the 500 most recent scores. Because the game runs in the player
 ### Endless Arena (bonus mode)
 
 After you beat the game, a purple portal called **The Arena** appears in the camp. It is one big room. Each round spawns the guardians of one act together (act 1, 2, 3, 4, 5), then the loop repeats. Loop 1 spawns the act's two bosses, loop 2 spawns the main boss plus two grunt bosses, loop 3 plus three, and so on (all in `js/arena.js`: `arenaStage()`). Difficulty is set per round so it only ever goes up: rounds 1 to 5 grow 5% in life and 3% in damage each round, and from round 6 on every round is 12% tougher in life and 6% in damage than the one before, whichever act it is. The extra grunt bosses get about 43% of the main boss's life, so they grow each round too. Monsters never drop potions in the arena. Instead 15 health and 15 resource potions are placed alternately around the walls (`genArena()`), and between rounds you only recover half your life and resource. The run ends when you fall or leave by the portal, and your score is rounds cleared. Scores go to the second tab of the Hall of Heroes (`arena` in the online database).
+
+### Feckard's Forge (crafting)
+
+In Feckard's shop press **Forge >**. Pick an item type (weapon, armor, helm, boots, ring) and forge a Unique for 1,000g. It replaces what you wear in that slot (a Yes/No box shows both items in their rarity colors). It starts with only its base stat. You then choose its powers one at a time:
+- **Powers:** pick any of 8 types (life, resource, damage %, flat damage, armor, crit, move speed, life leech). Each costs 5,000g, rolls Good / Better / Best (60% / 30% / 10%), and an item holds up to 5, one of each type.
+- **Reroll:** re-roll any power's value for 5,000g (it can go down as well as up).
+- **Special:** 20,000g adds a random on-attack spell from 10 (Fire Wall, Storm of Swords, Chain Lightning, Frost Nova, Meteor, Poison Cloud, Blood Nova, Shockwave, Arcane Missiles, Thunderstrike). It fires on 25% of basic attacks and 35% of skill casts. A new random spell costs 10,000g.
+- **Tuning:** all prices, odds and values are in `CRAFT` and `CAFF` at the top of `js/forge.js`. Spells are in `js/procs.js`.
+
+Acts 3, 4 and 5 regular monsters have 1.5x, 2x and 2.6x life (`spawn()` in `js/world.js`).
 
 ### Player location on the leaderboard
 
