@@ -73,6 +73,7 @@ js/forge.js       Feckard's Forge: crafting UI, prices and attribute values
 js/story.js       Act-clear cutscenes, sigils, runes, poison flask, potion cap (edit CINE, SIGS, RUNES)
 js/pet.js         The pet companion (bear / eagle / dragon): stats in PETS
 js/menus.js       The six camp areas, their foreshadowing text, and the small menu screen they share
+js/voice.js       Plays Feckard's voice clips (or blips) and the on/off switch
 js/talk.js        Feckard's dialogue: quest hints and chat (edit the lists at the top)
 js/main.js        Title screen, respawn, main loop (loads last)
 ```
@@ -207,6 +208,15 @@ Acts 3, 4 and 5 regular monsters have 1.5x, 2x and 2.6x life (`spawn()` in `js/w
 ### Talking to Feckard
 
 In the shop press **Talk**. "Talk about quests" follows your progress (which gate you are on, which guardian is next), then rotates through lore for that gate and tips. "Talk about life" gives random flavour. All the lines live in the lists at the top of `js/talk.js` (`DLORE`, `TIPS`, `LIFE`).
+
+### Feckard's voice
+
+Feckard's lines can be spoken aloud with ElevenLabs. The voice is made ahead of time by a GitHub Action, so your API key stays in GitHub's secrets and never reaches the game.
+- **Setup:** add the repository secrets `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID`, then run Actions > "Generate Feckard voice" > Run workflow. Tick "dry run" first to see what it would make without using credits.
+- **What it does:** `tools/make-voice.mjs` lists every line Feckard can say (`voiceCatalog()` in `js/talk.js`), skips lines that already have a clip, saves new ones to `audio/<hash>.mp3`, updates `audio/manifest.json`, and commits them.
+- **In the game:** the Talk panel plays the matching clip. A line without a clip gets soft mumble blips instead. The Voice on/off button is remembered per browser.
+- **Adding or editing lines:** change the lists in `js/talk.js`, upload it, and run the workflow again. Only new or changed lines are voiced. Keep hero and item names out of the spoken lines.
+- **Cost:** about 70 lines and 7,400 characters. The script refuses to run past `MAX_CHARS` (12,000) and stops cleanly if your credits run out; run it again after they renew. The model is `eleven_turbo_v2_5` (set `MODEL` to change it).
 
 ### Player location on the leaderboard
 
