@@ -6,5 +6,4 @@ const LB_URL='https://descent-of-the-three-default-rtdb.firebaseio.com';
 
 /* Shown on the title screen and saved with every leaderboard score. Change it each time you publish a new version. */
 
-const GAME_VERSION='v2.2 Endless Arena';
 
