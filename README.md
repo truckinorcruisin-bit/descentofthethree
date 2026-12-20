@@ -149,9 +149,9 @@ Add an entry to `CL` in `js/data.js`, a skill list in `FN` in `js/skills.js`, a 
 
 - **Camp and shop:** `js/camp.js`. Feckard Dain's art is in `drawCamp()`, his shop stock in `stockShop()` (prices and item level), potion prices in `potPrice()`, and his lines in `LORE`.
 - **Dungeons:** the `DUN` list in `js/data.js` holds all five. Each has a name, colours for floor, walls, torches and darkness, an enemy `pool` (plus a tougher `pool2` from level 2), boss names and boss colours. Add a sixth entry and a gate, and update the `5`s in `camp.js` and `update.js`.
-- **Levels and bosses:** every dungeon has 4 levels (`LV` in `js/data.js`). Level 2 has a hard boss and level 4 a much harder one (`genLevel()` in `js/world.js`: more life, damage and speed, plus a bigger attack ring and more minions in `js/update.js`). Difficulty rises across all 25 levels (`depth` in `enter()` in `js/camp.js`).
+- **Levels and bosses:** every dungeon has 3 levels (`LV` in `js/data.js`): a normal floor, a mini boss on level 2 and the guardian on level 3 (`genLevel()` in `js/world.js`: more life, damage and speed, plus a bigger attack ring and more minions in `js/update.js`). Difficulty rises across all 25 levels (`depth` in `enter()` in `js/camp.js`).
 - **Boss attacks:** each boss has two signature moves in `BOSSMV` in `js/bosses.js` (poison pools, undertow, sandstorm, magma quake, hellfire rain, blizzard, starfall and so on). They are built from `hazard()` (ground zones with a warning circle), `fan()` and `bring()` (projectile fans and rings). Bosses have 2x health: change `boss.hpMax*=2` in `genLevel()` in `js/world.js`.
-- **Unlocking:** beating a level 4 boss unseals the next gate (`P.unlocked`). This lasts for the session only.
+- **Unlocking:** beating the level 3 boss unseals the next gate (`P.unlocked`). This lasts for the session only.
 
 ### Ending and leaderboard
 

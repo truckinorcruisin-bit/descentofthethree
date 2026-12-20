@@ -14,7 +14,7 @@
 <h1>Descent of the Three</h1>
 <p class="sub">Choose who goes down into the dark first.</p>
 <div class="cards" id="cards"></div>
-<button class="btn" id="hall">Hall of Heroes</button>
+<button class="btn" id="hall">Hall of Heroes</button><button class="btn" id="settings-btn">Settings</button>
 <div class="help"><b>Desktop:</b> WASD or click to move, click a monster to attack, Space attacks toward the cursor, 1-4 or right-click cast skills, Q and E drink potions, C opens your gear, F talks to Feckard, Esc pauses.<br><b>Phone:</b> drag with your left thumb to move, use the buttons on the right to attack and cast. Walk over loot to pick it up. You begin in Feckard Dain's camp, where you can trade. Five dungeons lie beyond it, each harder than the last, with five levels apiece: a hard boss waits on level 3 and a far deadlier one on level 5. Defeat a dungeon's final guardian to unseal the next.</div>
 <div class="best" id="best"></div>
 </div></div>
@@ -63,6 +63,14 @@
 <button class="btn" id="lbcamp" hidden>Return to Camp</button> <button class="btn" id="lbback">Back</button>
 </div></div>
 <!-- Scripts share one global scope, so keep this order. -->
+<div id="settings" class="screen" hidden><div class="wrap">
+<h1>Settings</h1>
+<p class="sub">Sound controls</p>
+<div class="setcol"><button class="btn" id="set-sfx"></button><button class="btn" id="set-voice"></button><button class="btn" id="set-test">Test sound</button></div>
+<p class="sub" id="set-state"></p>
+<p class="sub" id="set-note" hidden>Heard nothing? Turn up your media volume, switch off silent mode (the ringer switch on iPhones), and make sure this browser tab is not muted.</p>
+<button class="btn" id="set-close">Close</button>
+</div></div>
 <script src="js/config.js"></script>
 <script src="js/util.js"></script>
 <script src="js/data.js"></script>
@@ -89,6 +97,7 @@
 <script src="js/arena.js"></script>
 <script src="js/debug.js"></script>
 <script src="js/ending.js"></script>
+<script src="js/settings.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
