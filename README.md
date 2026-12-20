@@ -224,7 +224,7 @@ On the name screen a checkbox offers to show the player's approximate location (
 
 ### Version name
 
-`GAME_VERSION` in `js/config.js` is shown on the title screen and saved with every score, so the Hall of Heroes shows which version each score was set on. Change it each time you publish.
+`GAME_VERSION` in `js/version.js` (not config.js, so your Firebase address is never overwritten) is shown on the title screen and saved with every score, so the Hall of Heroes shows which version each score was set on. Change it each time you publish.
 
 ### Test menu (hidden)
 
