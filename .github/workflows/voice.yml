@@ -1,1 +1,50 @@
+name: Generate Feckard voice
 
+# Run this by hand: repository > Actions > "Generate Feckard voice" > Run workflow.
+# It voices any lines that do not have an audio clip yet, commits them to audio/, and refreshes the site.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only list what would be generated (no ElevenLabs calls, no credits used)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Generate missing clips
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          DRY: ${{ inputs.dry_run && '1' || '' }}
+        run: node tools/make-voice.mjs
+      - name: Commit new audio
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio
+          if git diff --cached --quiet; then
+            echo "No new audio."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Add Feckard voice clips"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Refresh the site
+        if: steps.commit.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
