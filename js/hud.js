@@ -68,7 +68,7 @@ function drawHUD(){
  if(stairs.active&&dist(stairs,P)<260&&banner.t<=0){shadowText((lvl<LV?'The stairs lead deeper':'This portal leads back to camp'),VW/2,VH*.6,`italic 400 14px ${FB}`,'#c7b3ff','center')}
  if(P.hitT>0){const gr=g.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.35,VW/2,VH/2,Math.max(VW,VH)*.7);gr.addColorStop(0,'rgba(160,0,0,0)');gr.addColorStop(1,`rgba(160,0,0,${P.hitT*1.4})`);g.fillStyle=gr;g.fillRect(0,0,VW,VH)}
  if(!dun){campHUD();spotHint()}if(menu)menuHUD();if(showChar)drawChar();
- if(paused){g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,VW,VH);shadowText('Paused',VW/2,VH/2,`700 36px ${FD}`,'#e8742c','center');shadowText(touchMode?'Tap to resume':'Press Esc or click to resume',VW/2,VH/2+30,`italic 400 16px ${FB}`,'#e9dcc0','center')}
+ if(paused){g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,VW,VH);buttons.push({id:'setg',x:VW/2,y:VH/2+78,w:190,h:42});g.fillStyle='#2a1d14';g.fillRect(VW/2-95,VH/2+57,190,42);g.strokeStyle='#8a6a44';g.lineWidth=1.5;g.strokeRect(VW/2-94.5,VH/2+57.5,189,41);shadowText('Settings / Sound',VW/2,VH/2+84,`600 14px ${FB}`,'#e9dcc0','center');shadowText('Paused',VW/2,VH/2,`700 36px ${FD}`,'#e8742c','center');shadowText(touchMode?'Tap to resume':'Press Esc or click to resume',VW/2,VH/2+30,`italic 400 16px ${FB}`,'#e9dcc0','center')}
 }
 function drawChar(){
  const cmp=touchMode||VW<680;let w=Math.min(430,VW-24),x=(VW-w)/2,y=Math.max(12,VH*.08),h=Math.min(VH-24,420);

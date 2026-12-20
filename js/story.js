@@ -12,7 +12,7 @@ const CINE=[
  {c:'#ff7a2a',t:'The Forge Burns Down to Embers',l:['Surtharax roars once and gutters out like a snuffed coal. The forge falls silent for the first time in an age.','Chained to the great anvil, soot-black and furious, a woman lifts her head. Brunna Ashhand, last Forge Master of the Cinder gate, bound to make weapons for a demon.','"Took your time," she says, and snaps the last chain with her bare hands.'],
   u:'Brunna the Forge Master takes the forge in camp. Feckard no longer crafts; she does. Sigil of Cinder claimed.'},
  {c:'#8fd8ff',t:'The Winter Lets Go',l:['Hrimnir\'s crown shatters. The faces in his cloak thaw one by one, and sigh.','One of them opens its eyes: a young man with frost on his lashes, who has waited a very long time to be found.','"I am Tamsin," he says. "Feckard\'s apprentice. I opened the door a little, only to look. I did not know what was behind it."','He presses a rune-carved stone into your hand. "Take me to the camp. I can teach you what the Deep taught me."'],
-  u:'Tamsin takes the Rune Table in camp: inscribe one rune on each of your skills. Your pet grows into an adult. Sigil of Frost claimed.'}];
+  u:'Tamsin takes the Rune Table in camp: inscribe a single rune on one of your skills. Your pet grows into an adult. Sigil of Frost claimed.'}];
 function showCine(n){const c=CINE[n-1];state='end';paused=false;const el=$('cine');$('cinet').textContent=c.t;$('cinet').style.color=c.c;el.style.setProperty('--cc',c.c);
  $('cinel').innerHTML=c.l.map((t,i)=>`<p class="cl" style="animation-delay:${i*2.4}s">${t}</p>`).join('');
  $('cineu').innerHTML=`<b>Unlocked</b><br>${c.u}`;$('cineu').style.animationDelay=(c.l.length*2.4+.4)+'s';el.hidden=false;sfx('boom');

@@ -15,7 +15,7 @@ let talkClip=false,talkBl=0;
 function talkSay(t){talkTxt=t;talkT0=time;talkBl=0;talkClip=voicePlay(t)}
 /* Feckard's quest-and-tip lines are built here from fixed pieces, so every line he can say is listed by voiceCatalog()
    (that list is what the voice generator turns into audio). Lines must not contain the hero's name or item names. */
-const GREETING='Ah, there you are. Sit by the fire a moment. What would you like to talk about?';
+const GREETING='Stay awhile! And listen!';
 const BEATLINE='You have broken all five gates. The purple portal in the middle of camp opens into the Endless Arena. Clear as many rounds as you can and carve your name into the Hall of Heroes. The Star Obelisk in the south of camp offers a harder world, if you dare.';
 const CT={locked:'A smith of rare skill is chained somewhere in the Cinder Forge. Free her, and she will forge for you what I never could.',ready:'Brunna can craft powerful items for heroes, in exchange for gold. Find her at the forge on the east side of camp.',
  room:'Your crafted piece still has room for powers. Brunna would be glad of the gold.',reroll:"Rerolling a power is gambling. I recommend gambling with someone else's gold.",
@@ -24,12 +24,12 @@ const CT={locked:'A smith of rare skill is chained somewhere in the Cinder Forge
 function qObj(d,lv,beat){const D=DUN[d-1],nl=[...new Set(D.pool.map(k=>ET[k].n.toLowerCase()))],names=nl.slice(0,-1).join(', ')+' and '+nl[nl.length-1],o=[];
  if(beat)o.push(BEATLINE);
  else if(lv<=1)o.push(`Venture into the ${D.n}, ${D.sub.toLowerCase()}. Cut through the ${names} and slay ${D.b3} on level 2.`);
- else if(lv<4)o.push(`You are on level ${lv} of the ${D.n}. Slay ${D.b3} if you have not already, then go down to level 4 and end ${D.b5}.`);
- else o.push(`Only ${D.b5} stands between you and the next gate. Go back to level 4 of the ${D.n} and finish it.`);
+ else if(lv<LV)o.push(`You are on level ${lv} of the ${D.n}. Slay ${D.b3} if you have not already, then go down to level ${LV} and end ${D.b5}.`);
+ else o.push(`Only ${D.b5} stands between you and the next gate. Go back to level ${LV} of the ${D.n} and finish it.`);
  if(!beat&&d<5)o.push(`When ${D.b5.split(',')[0]} falls, the gate to the ${DUN[d].n} will unseal. ${HINT[d-1]}`);
  return o}
 function voiceCatalog(){const s=new Set(),add=t=>s.add(t);DLORE.forEach(a=>a.forEach(add));TIPS.forEach(add);LIFE.forEach(add);add(GREETING);
- for(let d=1;d<=5;d++){for(const lv of [1,2,3,4])qObj(d,lv,false).forEach(add);add(CT.under(d))}
+ for(let d=1;d<=5;d++){for(const lv of [1,2,3])qObj(d,lv,false).forEach(add);add(CT.under(d))}
  qObj(1,1,true).forEach(add);[CT.locked,CT.ready,CT.room,CT.reroll,CT.price(),CT.special()].forEach(add);return [...s]}
 function questLines(){const d=Math.min(P.unlocked||1,5),lv=P.prog[d]||1,o=qObj(d,lv,P.beat);
  const cr=Object.values(P.gear).filter(Boolean).find(i=>i.crafted),tips=[pick(TIPS)];

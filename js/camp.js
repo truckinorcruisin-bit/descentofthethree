@@ -8,7 +8,7 @@ const LORE=['Five gates, and nothing kind behind any of them. Start with the mir
 function travel(fn){if(!fadeDir){goFn=fn;fadeDir=1}}
 let SAVED={}; // levels you left through the camp portal, kept so you can resume them
 function stash(){if(!dun)return;P.prog[dun]=lvl;SAVED[dun+'.'+lvl]={map,expl,rooms,enemies:enemies.filter(e=>!e.dead),items,props,torches,stairs,boss,upS}}
-function enter(d,l){dun=d;lvl=l;depth=d?(d-1)*5+Math.ceil(l*1.25):0;arenaOn=false;if(d){P.maxD=Math.max(P.maxD||1,depth);P.prog[d]=l}shopOpen=false;menu=null;
+function enter(d,l){dun=d;lvl=l;depth=d?(d-1)*5+Math.ceil(l*5/3):0;arenaOn=false;if(d){P.maxD=Math.max(P.maxD||1,depth);P.prog[d]=l}shopOpen=false;menu=null;
  const s=d&&SAVED[d+'.'+l];
  if(s){delete SAVED[d+'.'+l];({map,expl,rooms,enemies,items,props,torches,stairs,boss,upS}=s);minions.forEach(m=>m.dead=true);minions=[];projs=[];haz=[];areas=[];parts=[];floats=[];rings=[];bolts=[];pfTile=-1;TH=DUN[d-1];
   if(!upS||!stairs){genLevel();return}P.x=upS.x+T*2;P.y=upS.y;P.sx=P.x;P.sy=P.y;P.moveTo=null;P.target=null;P.inv=1.5;banner={t:3.2,txt:TH.n+' - Level '+l,sub:'You return to where you left off'};if(!stairs||map[Math.floor(stairs.y/T)*MW+Math.floor(stairs.x/T)]!==0||!upS){genLevel();return}updFlow();cam.x=P.x;cam.y=P.y;return}

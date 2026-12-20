@@ -19,16 +19,20 @@ function spotUse(s){if(!spotOpen(s)){const i=(s.n=((s.n||0)+1))%s.txt.length;ope
 function spotHint(){if(shopOpen||menu||P.dead)return;const s=nearSpot();if(!s)return;
  shadowText(`${touchMode?'Tap':'Press F to'} ${spotOpen(s)?'speak with':'investigate'} ${spotOpen(s)?s.name.replace(/^The /,'the '):'the '+s.empty.toLowerCase()}`.replace('Tap speak','Tap to speak').replace('Tap investigate','Tap to investigate'),VW/2,VH*.7-26,`italic 400 15px ${FB}`,'#e9dcc0','center')}
 function menuHUD(){const m=menu;if(!m)return;const w=Math.min(460,VW-16),fs=`italic 400 14px ${FB}`,lines=[].concat(...m.lines().map(t=>wrapLines(t,w-40,fs))),rows=m.rows(),
- h=Math.min(VH-12,60+lines.length*20+14+rows.length*44+8),x=(VW-w)/2,y=Math.max(6,(VH-h-(touchMode?0:60))/2);
+ sf=`400 12px ${FB}`,lay=rows.map(r=>{g.font=`600 13px ${FB}`;const lw=r.l?g.measureText(r.l).width:0;g.font=sf;const sw=r.s?g.measureText(r.s).width:0;if(!r.s||lw+sw+44<w-24)return{n:0,h:44};const sl=wrapLines(r.s,w-52,sf);return{n:sl.length,sl,h:30+sl.length*15+8}}),tot=lay.reduce((a,l)=>a+l.h,0),
+ h=Math.min(VH-12,60+lines.length*20+14+tot+8),x=(VW-w)/2,y=Math.max(6,(VH-h-(touchMode?0:60))/2);
  buttons.push({id:'mn:blk',x:VW/2,y:VH/2,w:VW*2,h:VH*2});
  g.fillStyle='rgba(14,9,7,.97)';g.fillRect(x,y,w,h);g.strokeStyle='#8a6a44';g.lineWidth=2;g.strokeRect(x,y,w,h);
  shadowText(fit(m.title,w-70),x+16,y+28,`700 17px ${FD}`,m.col||'#ffd24a');
  buttons.push({id:'mn:x',x:x+w-18,y:y+18,r:13});g.strokeStyle='#8a6a44';g.lineWidth=1.5;g.beginPath();g.arc(x+w-18,y+18,13,0,7);g.stroke();shadowText('X',x+w-18,y+23,`600 13px ${FD}`,'#e9dcc0','center');
  lines.forEach((ln,i)=>shadowText(ln,x+20,y+60+i*20,fs,'#d8cdb0'));
  const y0=y+60+lines.length*20+14;
- rows.forEach((r,i)=>{const cy=y0+i*44+20,on=r.on!==false;buttons.push({id:'mn:'+i,x:x+w/2,y:cy,w:w-24,h:38});
-  g.fillStyle=on?'#2a1d14':'#17110e';g.fillRect(x+12,cy-19,w-24,38);g.strokeStyle=on?(r.c||'#8a6a44'):'#3a2a20';g.lineWidth=1.5;g.strokeRect(x+12.5,cy-18.5,w-25,37);
-  shadowText(fit(r.l,w-(r.s?150:50)),x+22,cy+5,`600 13px ${FB}`,on?(r.c||'#e9dcc0'):'#7a6a5a');if(r.s)shadowText(r.s,x+w-22,cy+5,`400 12px ${FB}`,'#bfae8a','right')})}
+ let yy=y0;rows.forEach((r,i)=>{const L=lay[i],bh=L.h-6,cy=yy+bh/2,on=r.on!==false;buttons.push({id:'mn:'+i,x:x+w/2,y:cy,w:w-24,h:bh});
+  g.fillStyle=on?'#2a1d14':'#17110e';g.fillRect(x+12,cy-bh/2,w-24,bh);g.strokeStyle=on?(r.c||'#8a6a44'):'#3a2a20';g.lineWidth=1.5;g.strokeRect(x+12.5,cy-bh/2+.5,w-25,bh-1);
+  const lc=on?(r.c||'#e9dcc0'):'#7a6a5a';
+  if(L.n){shadowText(fit(r.l,w-50),x+22,cy-bh/2+19,`600 13px ${FB}`,lc);L.sl.forEach((s,j)=>shadowText(s,x+22,cy-bh/2+36+j*15,sf,'#bfae8a'))}
+  else{shadowText(fit(r.l,w-(r.s?150:50)),x+22,cy+5,`600 13px ${FB}`,lc);if(r.s)shadowText(r.s,x+w-22,cy+5,sf,'#bfae8a','right')}
+  yy+=L.h})}
 function menuClick(id){const m=menu;if(!m)return;const k=id.slice(3);if(k==='blk')return;if(k==='x'){closeMenu();return}
  const r=m.rows()[+k];if(!r)return;if(r.on===false){msg(r.why||'Not available','#ff9a6a');return}r.fn()}
 /* ---- Marlow: alchemist ---- */
@@ -39,15 +43,15 @@ function alchMenu(s){const buy=(n,get,set,pr,label)=>({l:`${label}`,s:`${get()}/
 /* ---- the Den: pet ---- */
 function denMenu(s){if(P.pet){const pt=PETS[P.pet];openMenu({title:'Your '+pt.n,col:pt.c,spot:s,lines:()=>[`${PETSTAGE[petStage()]} ${pt.n}. ${pt.d}`,'It grows into an adult after the Frostbound Deep and becomes mythic after the Black Cathedral.'],rows:()=>[{l:'Leave',fn:closeMenu}]});return}
  openMenu({title:'The Den',col:s.c,spot:s,lines:()=>['Three eggs lie in the straw, and one is awake. You may take only one companion, and the choice is forever.'],
-  rows:()=>Object.keys(PETS).map(k=>({l:PETS[k].n,s:PETS[k].d.split('.')[0],c:PETS[k].c,fn:()=>petConfirm(k,s)})).concat([{l:'Leave',fn:closeMenu}])})}
+  rows:()=>Object.keys(PETS).map(k=>({l:PETS[k].n,s:PETS[k].d.split('.')[0]+'.',c:PETS[k].c,fn:()=>petConfirm(k,s)})).concat([{l:'Leave',fn:closeMenu}])})}
 function petConfirm(k,s){const pt=PETS[k];openMenu({title:`Choose the ${pt.n}?`,col:pt.c,spot:s,lines:()=>[pt.d,'You can never change this.'],rows:()=>[{l:`Yes, the ${pt.n} is mine`,c:pt.c,fn:()=>{P.pet=k;P.petCd=0;closeMenu();msg(`Your ${pt.n.toLowerCase()} joins you!`,pt.c);sfx('boom')}},{l:'No, let me think',fn:()=>denMenu(s)}]})}
 /* ---- Brunna: the forge opens the crafting panel ---- */
 function forgeOpen(s){shopOpen=true;shopTab='craft';shopFrom='forge';shopPos=s;fgAsk=false;sfx('pick')}
 /* ---- Tamsin: runes ---- */
-function runesMenu(s){openMenu({title:s.name,col:s.c,spot:s,lines:()=>['"Each skill can hold one rune. Inscribing costs '+RUNECOST+' gold, and a new rune replaces the old one."'],
+function runesMenu(s){openMenu({title:s.name,col:s.c,spot:s,lines:()=>['"You may carry only ONE rune, on one skill. Inscribing costs '+RUNECOST+' gold, and a new rune erases the old one."',(()=>{const i=(P.runes||[]).findIndex(Boolean),r=i>=0&&RUNES.find(q=>q.id===P.runes[i]);return r?`Current: ${r.n} on ${P.c.skills[i].n}.`:'Current: no rune.'})()],
  rows:()=>P.c.skills.map((sk,i)=>{const r=RUNES.find(q=>q.id===(P.runes||[])[i]);return {l:sk.n,s:r?r.n:'no rune',c:r?'#8fd8ff':null,fn:()=>runePick(i,s)}}).concat([{l:'Leave',fn:closeMenu}])})}
-function runePick(i,s){const sk=P.c.skills[i];openMenu({title:'Inscribe: '+sk.n,col:s.c,spot:s,lines:()=>['Choose a rune. '+RUNECOST+' gold each.'],
- rows:()=>RUNES.map(r=>({l:r.n+((P.runes||[])[i]===r.id?'  (set)':''),s:r.d,c:'#8fd8ff',on:P.gold>=RUNECOST&&(P.runes||[])[i]!==r.id,why:'Not enough gold',fn:()=>{P.gold-=RUNECOST;(P.runes=P.runes||[null,null,null,null])[i]=r.id;msg(`${r.n} on ${sk.n}`,'#8fd8ff');sfx('pick');runesMenu(s)}}))
+function runePick(i,s){const sk=P.c.skills[i];openMenu({title:'Inscribe: '+sk.n,col:s.c,spot:s,lines:()=>['Choose a rune for this skill. '+RUNECOST+' gold. Any rune you already carry will be erased.'],
+ rows:()=>RUNES.map(r=>({l:r.n+((P.runes||[])[i]===r.id?'  (set)':''),s:r.d,c:'#8fd8ff',on:P.gold>=RUNECOST&&(P.runes||[])[i]!==r.id,why:'Not enough gold',fn:()=>{P.gold-=RUNECOST;P.runes=[null,null,null,null];P.runes[i]=r.id;msg(`${r.n} on ${sk.n}`,'#8fd8ff');sfx('pick');runesMenu(s)}}))
   .concat([{l:'Remove rune',on:!!(P.runes||[])[i],why:'Nothing to remove',fn:()=>{P.runes[i]=null;runesMenu(s)}},{l:'Back',fn:()=>runesMenu(s)}])})}
 /* ---- Seal Stone: sigils ---- */
 function sealMenu(s){openMenu({title:s.name,col:s.c,spot:s,lines:()=>['Each guardian you break leaves a sigil behind. Carry two at a time. Touch a sigil to carry it or set it down.',`Carrying ${(P.sig||[]).length}/2.`],

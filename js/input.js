@@ -16,7 +16,7 @@ cv.addEventListener('pointerdown',e=>{
  if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(x){}}
  const r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;mouse.sx=sx;mouse.sy=sy;
  if(e.pointerType==='touch')touchMode=true;
- if(paused){paused=false;return}if(state!=='play')return;
+ if(paused){const pb=uiHit(sx,sy);if(pb&&pb.id==='setg'){openSettings('pause');return}paused=false;return}if(state!=='play')return;
  try{cv.setPointerCapture(e.pointerId)}catch(x){}
  const b=uiHit(sx,sy);if(b){press(b,e.pointerId);return}
  if(!dun&&(shopOpen||menu||npcTap(sx,sy)))return;

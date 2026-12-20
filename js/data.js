@@ -1,7 +1,7 @@
 'use strict';
 /* GAME DATA. Heroes and skills, enemy stats, item rarities and affixes, floor and boss names. Most story and balance tweaks start here. */
 /* ---------- classes ---------- */
-const LV=4; // levels per dungeon; bosses wait on level 2 and level LV
+const LV=3; // levels per dungeon; bosses wait on level 2 and level LV
 const CL={
 sean:{name:'Sean',role:'Sorcerer-Warlock',col:'#6a4fd6',res:'Mana',resCol:['#6fa0ff','#1a3d96'],hp:70,hpL:8,mp:90,mpL:10,dmg:8,dmgL:1.7,speed:165,armor:2,melee:false,range:380,acd:.45,weapons:['Staff','Wand','Orb'],
  desc:'Bends flame, frost and lightning from a safe distance. Hits hard, dies fast.',
