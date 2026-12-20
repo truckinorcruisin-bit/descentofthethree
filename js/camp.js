@@ -1,6 +1,6 @@
 'use strict';
 /* Camp hub: Feckard Dain's camp, the five dungeon gates, the shop, and travel between areas. */
-let shopTab='buy',shopAsk=null,shopOpen=false,shopStock=null,gateMsgT=0,lore='';
+let shopTab='buy',shopFrom='npc',shopPos=null,shopAsk=null,shopOpen=false,shopStock=null,gateMsgT=0,lore='';
 const NPC={x:0,y:0},ROMAN=['I','II','III','IV','V'];
 let CAMPFIRE={x:0,y:0},GATES=[];const ARENA={x:0,y:0};
 const LORE=['Five gates, and nothing kind behind any of them. Start with the mire.','Slay the guardian at the bottom and the next gate will unseal.','The deeper you go, the less the dead care about your feelings.','Buy a potion or two. I would rather sell you one than bury you.','The cold gate took my apprentice. I still hear the wind at night.'];
@@ -8,7 +8,7 @@ const LORE=['Five gates, and nothing kind behind any of them. Start with the mir
 function travel(fn){if(!fadeDir){goFn=fn;fadeDir=1}}
 let SAVED={}; // levels you left through the camp portal, kept so you can resume them
 function stash(){if(!dun)return;P.prog[dun]=lvl;SAVED[dun+'.'+lvl]={map,expl,rooms,enemies:enemies.filter(e=>!e.dead),items,props,torches,stairs,boss,upS}}
-function enter(d,l){dun=d;lvl=l;depth=d?(d-1)*5+Math.ceil(l*1.25):0;arenaOn=false;if(d){P.maxD=Math.max(P.maxD||1,depth);P.prog[d]=l}shopOpen=false;
+function enter(d,l){dun=d;lvl=l;depth=d?(d-1)*5+Math.ceil(l*1.25):0;arenaOn=false;if(d){P.maxD=Math.max(P.maxD||1,depth);P.prog[d]=l}shopOpen=false;menu=null;
  const s=d&&SAVED[d+'.'+l];
  if(s){delete SAVED[d+'.'+l];({map,expl,rooms,enemies,items,props,torches,stairs,boss,upS}=s);minions.forEach(m=>m.dead=true);minions=[];projs=[];haz=[];areas=[];parts=[];floats=[];rings=[];bolts=[];pfTile=-1;TH=DUN[d-1];
   if(!upS||!stairs){genLevel();return}P.x=upS.x+T*2;P.y=upS.y;P.sx=P.x;P.sy=P.y;P.moveTo=null;P.target=null;P.inv=1.5;banner={t:3.2,txt:TH.n+' - Level '+l,sub:'You return to where you left off'};if(!stairs||map[Math.floor(stairs.y/T)*MW+Math.floor(stairs.x/T)]!==0||!upS){genLevel();return}updFlow();cam.x=P.x;cam.y=P.y;return}
@@ -19,7 +19,7 @@ function genCamp(){
  for(let j=20;j<=44;j++)for(let i=10;i<=53;i++)map[j*MW+i]=0;
  for(let i=12;i<=52;i+=4)torches.push({x:i*T+T/2,y:19*T+T*.6,ph:i});
  CAMPFIRE={x:32*T+T/2,y:35*T};NPC.x=CAMPFIRE.x-130;NPC.y=CAMPFIRE.y+10;
- ARENA.x=32*T+T/2;ARENA.y=29*T;GATES=DUN.map((d,i)=>({i,x:(14+i*9)*T+T/2,y:23*T+T/2}));
+ ARENA.x=32*T+T/2;ARENA.y=29*T;GATES=DUN.map((d,i)=>({i,x:(14+i*9)*T+T/2,y:23*T+T/2}));buildSpots();
  P.x=CAMPFIRE.x;P.y=CAMPFIRE.y+90;P.sx=P.x;P.sy=P.y;P.moveTo=null;P.target=null;
  stairs={x:-9999,y:-9999,active:false};boss=null;
  banner={t:3.2,txt:"Feckard's Camp",sub:'Rest here. Five gates wait.'};
@@ -30,11 +30,11 @@ function campUpdate(dt){gateMsgT-=dt;
  for(const gt of GATES)if(Math.hypot(gt.x-P.x,gt.y-P.y)<34&&!fadeDir){
   if(gt.i<P.unlocked)travel(()=>enter(gt.i+1,P.prog[gt.i+1]||1));
   else if(gateMsgT<=0){gateMsgT=3;msg(`The gate is sealed. Defeat the guardian of ${DUN[gt.i-1].n} first.`,'#ff9a6a')}}
- if(shopOpen&&dist(P,NPC)>230)shopOpen=false}
+ if(shopOpen&&dist(P,shopPos||NPC)>230)shopOpen=false;if(menu&&menu.spot&&dist(P,menu.spot)>260)menu=null}
 
 function campLight(){
  if(arenaOn)for(const [x,y] of [[23,24],[41,24],[23,42],[41,42],[32,33]])light(x*T,y*T,300,.6);
- if(!dun){if(P.beat)light(ARENA.x,ARENA.y,130,.9);light(CAMPFIRE.x,CAMPFIRE.y,380,1);for(const gt of GATES)light(gt.x,gt.y,130,gt.i<P.unlocked?.9:.4)}
+ if(!dun){if(P.beat)light(ARENA.x,ARENA.y,130,.9);for(const s of SPOTS)light(s.x,s.y,spotOpen(s)?140:70,spotOpen(s)?.8:.4);light(CAMPFIRE.x,CAMPFIRE.y,380,1);for(const gt of GATES)light(gt.x,gt.y,130,gt.i<P.unlocked?.9:.4)}
  else if(upS)light(upS.x,upS.y,90,.7)}
 
 function drawUp(){if(!upS)return;g.save();g.translate(upS.x,upS.y);g.fillStyle='#0c1220';g.beginPath();g.ellipse(0,0,20,13,0,0,7);g.fill();
@@ -64,12 +64,15 @@ function drawCamp(){
   g.font=`600 12px ${FD}`;g.fillStyle=open?d.col:'#7a6a5a';g.fillText(d.n,x,y+36);
   if(!open){g.font=`italic 400 11px ${FB}`;g.fillStyle='#7a6a5a';g.fillText('Sealed',x,y+50)}}
  const n=NPC;drawFeckard(n.x,n.y+11,P.x<n.x?-1:1);
- g.font=`600 12px ${FD}`;g.fillStyle='#ffd24a';g.fillText('Feckard Dain',n.x,n.y-54)}
+ g.font=`600 12px ${FD}`;g.fillStyle='#ffd24a';g.fillText('Feckard Dain',n.x,n.y-54);drawSpots()}
 
 /* ---------- shop ---------- */
 function stockShop(){shopStock=[];const d=(P.maxD||1)+1;for(let i=0;i<5;i++){const it=genItem(d,.05,1);shopStock.push({it,price:Math.round(20+score(it)*3.2)})}}
-function campTalk(){if(dun||P.dead)return;if(dist(P,NPC)<170){shopOpen=!shopOpen;if(shopOpen){if(!shopStock)stockShop();lore=pick(LORE)}}else msg('Walk closer to Feckard Dain.','#9b8a6e')}
-function npcTap(sx,sy){const w=toWorld(sx,sy);if(Math.hypot(w.x-NPC.x,w.y-NPC.y+6)<36){campTalk();return true}return false}
+function campTalk(){if(dun||P.dead)return;if(menu){closeMenu();return}
+ const s=nearSpot(100),dn=dist(P,NPC);if(s&&(dn>170||dist(P,s)<dn)){spotUse(s);return}
+ if(dn<170){if(shopOpen&&shopFrom==='forge'){shopOpen=false;return}shopOpen=!shopOpen;if(shopOpen){shopFrom='npc';shopPos=NPC;shopTab='buy';if(!shopStock)stockShop();lore=pick(LORE)}}else msg('Walk closer to a person or place in camp.','#9b8a6e')}
+function npcTap(sx,sy){const w=toWorld(sx,sy);if(Math.hypot(w.x-NPC.x,w.y-NPC.y+6)<36){campTalk();return true}
+ for(const s of SPOTS)if(Math.hypot(w.x-s.x,w.y-s.y+14)<48){if(dist(P,s)<130)spotUse(s);else msg('Walk closer.','#9b8a6e');return true}return false}
 const potPrice=()=>25+P.lvl*3;
 function shopBuy(s){P.gold-=s.price;s.sold=true;const old=P.gear[s.it.slot];if(old)P.gold+=Math.round(5+score(old)*.8);
  P.gear[s.it.slot]=s.it;recalc();msg(`Bought ${s.it.name}`,RAR[s.it.rar].c);sfx('pick')}
@@ -78,7 +81,7 @@ function shopClick(id){
  if(id==='shopno'){shopAsk=null;return}
  if(id==='shopyes'){const s=shopStock&&shopStock[shopAsk];shopAsk=null;if(!s||s.sold)return;if(P.gold<s.price){msg('Not enough gold','#ff9a6a');return}shopBuy(s);return}
  if(id==='shopx'){shopAsk=null;fgAsk=false;shopOpen=false;return}
- if(id==='shophp'||id==='shopmp'){if((id==='shophp'?P.hpPot:P.mpPot)>=POTMAX){msg('You can only carry '+POTMAX+' of each potion','#ff9a6a');return}if(P.gold<potPrice()){msg('Not enough gold','#ff9a6a');return}P.gold-=potPrice();if(id==='shophp')P.hpPot++;else P.mpPot++;sfx('pick');return}
+ if(id==='shophp'||id==='shopmp'){if((id==='shophp'?P.hpPot:P.mpPot)>=potMax()){msg('You can only carry '+potMax()+' of each potion','#ff9a6a');return}if(P.gold<potPrice()){msg('Not enough gold','#ff9a6a');return}P.gold-=potPrice();if(id==='shophp')P.hpPot++;else P.mpPot++;sfx('pick');return}
  const s=shopStock&&shopStock[+id.slice(4)];if(!s||s.sold)return;if(P.gold<s.price){msg('Not enough gold','#ff9a6a');return}
  if(P.gear[s.it.slot])shopAsk=+id.slice(4);else shopBuy(s)}
 function fit(t,w){let s=t;while(g.measureText(s).width>w&&s.length>4)s=s.slice(0,-2);return s===t?t:s+'...'}
@@ -89,7 +92,7 @@ function campHUD(){
  const w=Math.min(470,VW-16),x=(VW-w)/2,rh=clamp((VH-170)/7.2,30,46),h=84+rh*7+8,y=Math.max(6,(VH-h-(touchMode?0:84))/2);
  g.fillStyle='rgba(14,9,7,.96)';g.fillRect(x,y,w,h);g.strokeStyle='#8a6a44';g.lineWidth=2;g.strokeRect(x,y,w,h);
  shadowText('Feckard Dain',x+14,y+26,`700 17px ${FD}`,'#ffd24a');shadowText(`${P.gold} gold`,x+w-44,y+26,`600 14px ${FD}`,'#e8c24a','right');
- buttons.push({id:'shopx',x:x+w-18,y:y+18,r:13});g.strokeStyle='#8a6a44';g.lineWidth=1.5;g.beginPath();g.arc(x+w-18,y+18,13,0,7);g.stroke();shadowText('X',x+w-18,y+23,`600 13px ${FD}`,'#e9dcc0','center');fgBtn('fg:open',x+166,y+20,52,24,'Forge','#ff8a2a',true);fgBtn('fg:talk',x+222,y+20,48,24,'Talk','#ffd24a',true);
+ buttons.push({id:'shopx',x:x+w-18,y:y+18,r:13});g.strokeStyle='#8a6a44';g.lineWidth=1.5;g.beginPath();g.arc(x+w-18,y+18,13,0,7);g.stroke();shadowText('X',x+w-18,y+23,`600 13px ${FD}`,'#e9dcc0','center');fgBtn('fg:talk',x+166,y+20,52,24,'Talk','#ffd24a',true);
  g.font=`italic 400 13px ${FB}`;const m=lore.length>46?lore.indexOf(' ',lore.length>>1):-1,l1=m>0?lore.slice(0,m):lore,l2=m>0?lore.slice(m+1):'';
  shadowText(l1,x+14,y+47,`italic 400 13px ${FB}`,'#bfae8a');if(l2)shadowText(l2,x+14,y+62,`italic 400 13px ${FB}`,'#bfae8a');
  const rows=[{id:'shophp',n:'Health Potion',sub:'Restores 45% of your life',pr:potPrice()},{id:'shopmp',n:`${P.c.res} Potion`,sub:`Restores half your ${P.c.res.toLowerCase()}`,pr:potPrice()}];

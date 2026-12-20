@@ -9,19 +9,21 @@ const DLORE=[
  ['The Cathedral was where the stars were meant to be worshipped. Something answered.','The Hollow Cantor sings so that you will stop and listen. Do not stop.','Azmodrael is older than the gates. He is the reason there are gates.']];
 const TIPS=['You can carry only ten of each potion, so save them for the guardians.','Leave by the camp portal and your level is kept exactly as you left it.','A guardian will fire a signature attack after a warning circle. Never stand in the circle.','Red rings on the ground mean move. Always move.','Every guardian slays faster when below a third of its life. Finish it, or run.','Rare gear drops are scarce in the early gates. Do not sell your old gear cheap.'];
 const LIFE=['I was a hero once. Then I was a coward, which is how I got to be old.','My staff is only for walking. I have never struck anything with it. Mostly.','I came here for the quiet. The quiet had other plans.','Do you hear the wind? That is the gate to the Deep. It sounds like my apprentice.','I like a good stew. Though I have not had one since the mire flooded.','Do not trust a smiling guardian. Do not trust a frowning one either.','I have buried four heroes this year. I would rather not bury a fifth.','You remind me of someone. He was brave, and short-lived.','The fire in the camp has never gone out. I stopped asking why.','Old age is just practice for being a ghost. I am getting very good at it.','When I was young I wanted gold. Now I only want to sell it back to you.','A cup of tea is the only magic that has never failed me.'];
+const HINT=['I also suspect the dusty bench on the west side of camp will not stay empty.','The empty nest in the southwest corner of camp has been waiting for something.','The cold forge on the east side of camp has waited a long time for a hand to light it.','And the carved table in the southeast corner has waited for its keeper.'];
 let talkTxt='',talkT0=0,talkQ=0,talkLast=-1;
 function talkSay(t){talkTxt=t;talkT0=time}
 function questLines(){const d=Math.min(P.unlocked||1,5),D=DUN[d-1],lv=P.prog[d]||1,nl=[...new Set(D.pool.map(k=>ET[k].n.toLowerCase()))],names=nl.slice(0,-1).join(', ')+' and '+nl[nl.length-1],o=[];
- if(P.beat)o.push('You have broken all five gates, '+P.c.name+'. The purple portal in the middle of camp opens into the Endless Arena. Clear as many rounds as you can and carve your name into the Hall of Heroes.');
+ if(P.beat)o.push('You have broken all five gates, '+P.c.name+'. The purple portal in the middle of camp opens into the Endless Arena. Clear as many rounds as you can and carve your name into the Hall of Heroes. The Star Obelisk in the south of camp offers a harder world, if you dare.');
  else if(lv<=1)o.push(`Venture into the ${D.n}, ${D.sub.toLowerCase()}. Cut through the ${names} and slay ${D.b3} on level 2.`);
  else if(lv<4)o.push(`You are on level ${lv} of the ${D.n}. Slay ${D.b3} if you have not already, then go down to level 4 and end ${D.b5}.`);
  else o.push(`Only ${D.b5} stands between you and the next gate. Go back to level 4 of the ${D.n} and finish it.`);
- if(!P.beat&&d<5)o.push(`When ${D.b5.split(',')[0]} falls, the gate to the ${DUN[d].n} will unseal.`);
+ if(!P.beat&&d<5)o.push(`When ${D.b5.split(',')[0]} falls, the gate to the ${DUN[d].n} will unseal. ${HINT[d-1]}`);
  const g=Object.values(P.gear).filter(Boolean),cr=g.find(i=>i.crafted);
  const tips=[pick(TIPS)];
- tips.push(!cr&&P.gold>=1000?'I have been known to craft powerful items for heroes, in exchange for gold. Press Forge, choose an item and its powers, and I will do the rest.':
-  cr&&cr.cr.attrs.length<CRAFT.max?`Your ${cr.name} still has room for powers. Gold is a small price for a bigger edge.`:
-  P.gold<CRAFT.base?'I can forge a Unique for you for '+fgNum(CRAFT.base)+' gold. Bring me coin and I will bring you power.':'Rerolling a power is gambling. I recommend gambling with someone else\'s gold.');
+ tips.push(!acted(2)?'A smith of rare skill is chained somewhere in the Cinder Forge. Free her, and she will forge for you what I never could.':
+  !cr&&P.gold>=CRAFT.base?'Brunna can craft powerful items for heroes, in exchange for gold. Find her at the forge on the east side of camp.':
+  cr&&cr.cr.attrs.length<CRAFT.max?`Your ${cr.name} still has room for powers. Brunna would be glad of the gold.`:
+  P.gold<CRAFT.base?'Brunna forges a Unique for '+fgNum(CRAFT.base)+' gold. Bring her coin and she will bring you power.':'Rerolling a power is gambling. I recommend gambling with someone else\'s gold.');
  if(!P.beat&&d>=5)tips.push('A special spell costs '+fgNum(CRAFT.special)+' gold. Beat the last gate and you will have the gold for it.');
  if(P.lvl<d*4)tips.push(`You look under-levelled for the ${D.n}. A few more levels in the earlier gates would not hurt.`);
  return {obj:o,lore:DLORE[d-1].concat(DLORE[Math.max(0,d-2)]),tips}}
@@ -35,7 +37,7 @@ function talkHUD(){
  g.fillStyle='rgba(14,9,7,.96)';g.fillRect(x,y,w,h);g.strokeStyle='#8a6a44';g.lineWidth=2;g.strokeRect(x,y,w,h);
  shadowText('Feckard Dain',x+14,y+26,`700 17px ${FD}`,'#ffd24a');shadowText(`${fgNum(P.gold)} gold`,x+w-44,y+26,`600 14px ${FD}`,'#e8c24a','right');
  buttons.push({id:'shopx',x:x+w-18,y:y+18,r:13});g.strokeStyle='#8a6a44';g.lineWidth=1.5;g.beginPath();g.arc(x+w-18,y+18,13,0,7);g.stroke();shadowText('X',x+w-18,y+23,`600 13px ${FD}`,'#e9dcc0','center');
- fgBtn('fg:back',x+166,y+20,52,24,'Shop','#8a6a44',true);fgBtn('fg:open',x+222,y+20,52,24,'Forge','#ff8a2a',true);
+ fgBtn('fg:back',x+166,y+20,52,24,'Shop','#8a6a44',true);
  g.fillStyle='#1a120d';g.fillRect(x+10,y+42,w-20,h-112);g.strokeStyle='#3a2a20';g.lineWidth=1;g.strokeRect(x+10.5,y+42.5,w-21,h-113);
  const shown=talkTxt.slice(0,Math.floor((time-talkT0)*70)),lines=wrapLines(talkTxt,w-48,`italic 400 14px ${FB}`),full=talkTxt.length;let used=0;
  lines.forEach((ln,i)=>{const part=shown.slice(used,used+ln.length+1).trimEnd();used+=ln.length+1;if(part)shadowText((i===0?'"':'')+part+(part.length>=ln.length&&i===lines.length-1?'"':''),x+22,y+68+i*20,`italic 400 14px ${FB}`,'#e9dcc0')});

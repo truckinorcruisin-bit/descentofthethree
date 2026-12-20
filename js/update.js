@@ -4,7 +4,7 @@
 function stepTo(ent,tx,ty,field,sp,dt){let wx=tx,wy=ty;if(field&&!los(ent,{x:tx,y:ty})){const w=flowDir(field,ent.x,ent.y);if(w){wx=w.x;wy=w.y}}
  const a=Math.atan2(wy-ent.y,wx-ent.x),d=Math.hypot(wx-ent.x,wy-ent.y),st=Math.min(sp*dt,d);moveEnt(ent,Math.cos(a)*st,Math.sin(a)*st);ent.face=a;return Math.hypot(tx-ent.x,ty-ent.y)}
 function updPlayer(dt){
- for(let i=0;i<4;i++)P.cd[i]-=dt;P.atkCd-=dt;P.pcd=(P.pcd||0)-dt;P.potCd-=dt;P.inv-=dt;P.hitT=(P.hitT||0)-dt;P.war-=dt;
+ for(let i=0;i<4;i++)P.cd[i]-=dt;P.atkCd-=dt;P.pcd=(P.pcd||0)-dt;P.psnCd=(P.psnCd||0)-dt;P.potCd-=dt;P.inv-=dt;P.hitT=(P.hitT||0)-dt;P.war-=dt;
  if(P.shieldT>0){P.shieldT-=dt;if(P.shieldT<=0)P.shield=0}
  const regen=P.id==='mikey'?.4:1+P.lvl*.1;P.mp=Math.min(P.mpMax,P.mp+regen*dt);P.hp=Math.min(P.hpMax,P.hp+(.6+P.lvl*.15)*dt);
  if(P.swing){P.swing.t-=dt;if(P.swing.t<=0)P.swing=null}
@@ -32,11 +32,12 @@ function updPlayer(dt){
  // pickups
  for(const it of items){if(it.dead)continue;if(Math.hypot(it.x-P.x,it.y-P.y)<34){it.dead=true;
   if(it.k==='gold'){P.gold+=it.amt;P.goldEarned+=it.amt;float(P.x,P.y-24,`+${it.amt}g`,'#d9b44a');sfx('pick')}
-  else if(it.k==='hp'){if(P.hpPot>=POTMAX){it.dead=false;if(time-(P.fullMsg||0)>2){P.fullMsg=time;float(P.x,P.y-24,'Potions full','#9b8a6e')}}else{P.hpPot++;float(P.x,P.y-24,'Health potion','#ff7a7a');sfx('pick')}}
-  else if(it.k==='mp'){if(P.mpPot>=POTMAX){it.dead=false;if(time-(P.fullMsg||0)>2){P.fullMsg=time;float(P.x,P.y-24,'Potions full','#9b8a6e')}}else{P.mpPot++;float(P.x,P.y-24,P.c.res+' potion','#7aa8ff');sfx('pick')}}
+  else if(it.k==='hp'){if(P.hpPot>=potMax()){it.dead=false;if(time-(P.fullMsg||0)>2){P.fullMsg=time;float(P.x,P.y-24,'Potions full','#9b8a6e')}}else{P.hpPot++;float(P.x,P.y-24,'Health potion','#ff7a7a');sfx('pick')}}
+  else if(it.k==='mp'){if(P.mpPot>=potMax()){it.dead=false;if(time-(P.fullMsg||0)>2){P.fullMsg=time;float(P.x,P.y-24,'Potions full','#9b8a6e')}}else{P.mpPot++;float(P.x,P.y-24,P.c.res+' potion','#7aa8ff');sfx('pick')}}
+  else if(it.k==='psn'){if((P.psnPot||0)>=potMax()){it.dead=false;if(time-(P.fullMsg||0)>2){P.fullMsg=time;float(P.x,P.y-24,'Flasks full','#9b8a6e')}}else{P.psnPot=(P.psnPot||0)+1;float(P.x,P.y-24,'Poison flask','#9be07a');sfx('pick')}}
   else takeItem(it.it)}}
  items=items.filter(i=>!i.dead);props=props.filter(p=>!p.dead);
- if(stairs.active&&Math.hypot(stairs.x-P.x,stairs.y-P.y)<34&&!fadeDir)travel(()=>{if(lvl<LV)enter(dun,lvl+1);else if(dun===5)victory();else{const dn=dun;P.prog[dn]=1;P.unlocked=Math.max(P.unlocked,dn+1);enter(0,1);msg(dn<5?`The gate to ${DUN[dn].n} is unsealed.`:'All five guardians are slain. Feckard bows his head.','#ffd24a')}});
+ if(stairs.active&&Math.hypot(stairs.x-P.x,stairs.y-P.y)<34&&!fadeDir)travel(()=>{if(lvl<LV)enter(dun,lvl+1);else if(dun===5){P.done[4]=1;victory()}else{const dn=dun,first=!P.done[dn-1];P.prog[dn]=1;P.unlocked=Math.max(P.unlocked,dn+1);P.done[dn-1]=1;enter(0,1);if(first)showCine(dn);else msg(`The gate to ${DUN[dn].n} is unsealed.`,'#ffd24a')}});
  if(upS&&Math.hypot(upS.x-P.x,upS.y-P.y)<30&&!fadeDir)travel(()=>{if(arenaOn){arenaEnd();return}stash();enter(0,1)});
 }
 function setMove(x,y){const tx=Math.floor(x/T),ty=Math.floor(y/T),f=nearFloor(tx,ty);if(!f)return;P.moveTo={x:f.x===tx&&f.y===ty?x:f.x*T+T/2,y:f.x===tx&&f.y===ty?y:f.y*T+T/2};P.field=bfs(f.x,f.y);P.target=null}
@@ -70,7 +71,7 @@ function updEnemy(e,dt){
   if(td>e.r+tr+(e.boss?8:3))chase(1);else if(e.cd<=0){e.cd=e.t.cd*rnd(.95,1.15);hitT(e.dmg)}
  }
 }
-function updMinion(m,dt){m.cd-=dt;m.flash-=dt;let tg=null,bd=270;for(const e of enemies)if(!e.dead&&e.aggro){const d=dist(e,m);if(d<bd&&dist(e,P)<420){bd=d;tg=e}}
+function updMinion(m,dt){if(m.pet){updPet(m,dt);return}m.cd-=dt;m.flash-=dt;let tg=null,bd=270;for(const e of enemies)if(!e.dead&&e.aggro){const d=dist(e,m);if(d<bd&&dist(e,P)<420){bd=d;tg=e}}
  if(dist(m,P)>650){m.x=P.x;m.y=P.y}
  if(tg){if(bd<=m.r+tg.r+6){if(m.cd<=0){m.cd=.8;hurt(tg,m.dmg,{noCrit:true});m.atk=.15}}else stepTo(m,tg.x,tg.y,null,125,dt)}
  else if(dist(m,P)>95){stepTo(m,P.x,P.y,pf,150,dt)}
@@ -87,7 +88,7 @@ function update(dt){
  for(const e of enemies)updEnemy(e,dt);
  for(let i=0;i<enemies.length;i++){const a=enemies[i];if(a.dead||!a.aggro)continue;for(let j=i+1;j<enemies.length;j++){const b=enemies[j];if(b.dead||!b.aggro)continue;const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy),m=a.r+b.r-2;if(d>0&&d<m){const k=(m-d)*.5/d;moveEnt(a,dx*k,dy*k);moveEnt(b,-dx*k,-dy*k)}}}
  enemies=enemies.filter(e=>!e.dead);
- for(const m of minions)updMinion(m,dt);minions=minions.filter(m=>!m.dead);
+ petTick(dt);echoTick(dt);for(const m of minions)updMinion(m,dt);minions=minions.filter(m=>!m.dead);
  for(const p of projs)updProj(p,dt);projs=projs.filter(p=>p.life>0);
  for(const a of areas){a.t+=dt;a.tick-=dt;if(a.tick<=0){a.tick=.5;for(const e of enemies)if(!e.dead&&Math.hypot(e.x-a.x,e.y-a.y)<a.r+e.r)hurt(e,a.dmg,{p:true,dot:true,noCrit:true,slow:.8});smash(a.x,a.y,a.r*.5)}
   if(Math.random()<.5&&parts.length<700)parts.push({x:a.x+rnd(-a.r,a.r)*.8,y:a.y+rnd(-a.r,a.r)*.8,vx:rnd(-15,15),vy:rnd(-30,-8),t:.9,T:.9,col:'#7ad25a',s:rnd(3,6)})}

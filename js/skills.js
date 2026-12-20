@@ -17,7 +17,7 @@ mikey:[
  ()=>{P.spin=1.6;P.spinTick=0;P.moveTo=null}],
 mark:[
  (a)=>{shoot(a,{sp:680,range:580,dmg:dmgNow()*2.4,col:'#e9e2cf',pierce:true,r:7,spear:true})},
- (a,aim)=>{if(minions.length>=maxMin()){msg(`You can only control ${maxMin()} skeletons`,'#9b8a6e');return false}
+ (a,aim)=>{if(minions.filter(m=>!m.pet).length>=maxMin()){msg(`You can only control ${maxMin()} skeletons`,'#9b8a6e');return false}
   const d=Math.min(120,dist(P,aim));let x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;if(!free(x,y,10)){x=P.x;y=P.y}
   minions.push({x,y,r:10,hp:40+P.lvl*10,hpMax:40+P.lvl*10,dmg:dmgNow()*.55,cd:0,face:0,ph:rnd(0,6),flash:0});burst(x,y,'#9be07a',18,120,.6,3);ring(x,y,4,40,'#9be07a',.35,3)},
  (a,aim)=>{const d=Math.min(340,dist(P,aim));let x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;while(!free(x,y,6)&&Math.hypot(x-P.x,y-P.y)>8){x-=Math.cos(a)*8;y-=Math.sin(a)*8}
@@ -25,9 +25,9 @@ mark:[
  ()=>{P.shield=40+P.lvl*9;P.shieldT=14;ring(P.x,P.y,10,60,'#e9e2cf',.4,4);burst(P.x,P.y,'#e9e2cf',16,110,.5,3);msg('Bone Armor','#e9e2cf')}]};
 function tryCast(i){if(state!=='play'||P.dead||paused)return;const s=P.c.skills[i];
  if(P.lvl<s.lv){msg(`${s.n} unlocks at level ${s.lv}`,'#9b8a6e');return}
- if(P.cd[i]>0)return;if(P.mp<s.mana){if(!msgs.length||msgs[0].t.indexOf('Not enough')<0)msg(`Not enough ${P.c.res}`,'#6f9cff');return}
- const aim=aimPoint(),a=Math.atan2(aim.y-P.y,aim.x-P.x);if(FN[P.id][i](a,aim)===false)return;
- P.mp-=s.mana;P.cd[i]=s.cd;P.face=a;if(P.id!=='mikey'||i>1)sfx('cast');procOnAttack(a,.35)}
+ const rn=(P.runes||[])[i],cost=Math.ceil(s.mana*(rn==='fury'?1.25:rn==='thrift'?.55:1));if(P.cd[i]>0)return;if(P.mp<cost){if(!msgs.length||msgs[0].t.indexOf('Not enough')<0)msg(`Not enough ${P.c.res}`,'#6f9cff');return}
+ const aim=aimPoint(),a=Math.atan2(aim.y-P.y,aim.x-P.x);P.rm=rn==='fury'?1.4:1;const ok=FN[P.id][i](a,aim);P.rm=1;if(ok===false)return;
+ P.mp-=cost;P.cd[i]=s.cd*(rn==='swift'?.65:1);P.face=a;if(rn==='echo'&&Math.random()<.35)P.echo.push({t:.3,i,a,aim});if(rn==='siphon')P.hp=Math.min(P.hpMax,P.hp+P.hpMax*.04);if(P.id!=='mikey'||i>1)sfx('cast');procOnAttack(a,.35)}
 function basicAttack(a){if(P.atkCd>0||P.dead)return false;P.face=a;P.atkCd=P.c.acd;
  if(P.id==='mikey'){arcStrike(a,66,1.8,dmgNow()*1.5)}
  else if(P.id==='sean')shoot(a,{sp:560,range:400,dmg:dmgNow(),col:'#b79cff',r:4});

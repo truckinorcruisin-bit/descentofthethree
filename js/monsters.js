@@ -112,7 +112,7 @@ function drawEnemy(e){
  if(e.flash>0){g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.ellipse(0,-17,11,19,0,0,7);g.fill()}
  g.restore();
  if(e.hp<e.hpMax&&!e.boss){const w=e.r*2.2;g.fillStyle='#000a';g.fillRect(e.x-w/2,e.y-e.r-12,w,4);g.fillStyle=e.elite?'#6f9cff':'#c0302a';g.fillRect(e.x-w/2,e.y-e.r-12,w*Math.max(0,e.hp/e.hpMax),4)}}
-function drawMinion(m){const d=Math.cos(m.face||0)>=0?1:-1;
+function drawMinion(m){if(m.pet)return drawPet(m);const d=Math.cos(m.face||0)>=0?1:-1;
  g.save();g.translate(m.x,m.y+9);g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(0,0,10,4,0,0,7);g.fill();
  g.scale(.85*d,.85);glow(g,0,-22,16,'110,255,90');skelFig(g,{sw:Math.sin(time*8+m.ph),ec:'#7dff5a'});
  if(m.flash>0){g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.ellipse(0,-17,10,19,0,0,7);g.fill()}g.restore()}

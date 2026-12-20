@@ -22,10 +22,10 @@ function strike(x,y,r,dmg,o){o=Object.assign({p:true,x,y},o);smash(x,y,r);for(co
 function arcStrike(a,range,arc,dmg,o){o=Object.assign({p:true,x:P.x,y:P.y},o);smash(P.x+Math.cos(a)*range*.6,P.y+Math.sin(a)*range*.6,range*.5);
  for(const e of enemies.slice())if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<range+e.r&&Math.abs(angDiff(Math.atan2(e.y-P.y,e.x-P.x),a))<arc/2)hurt(e,dmg,o);P.swing={a,t:.2,range,arc}}
 function drop(x,y,d){items.push(Object.assign({x:x+rnd(-14,14),y:y+rnd(-14,14),ph:rnd(0,6)},d))}
-function kill(e){e.dead=true;P.kills++;gainXp(Math.round(e.t.xp*(1+.35*(depth-1))*(e.elite?3:1)));burst(e.x,e.y,e.k==='bat'?'#7a4aa0':'#a02a22',16,140,.7,3.5);
+function kill(e){e.dead=true;P.kills++;gainXp(Math.round(e.t.xp*(1+.35*(depth-1))*(e.elite?3:1)*(P.nm&&!arenaOn?1.5:1)));burst(e.x,e.y,e.k==='bat'?'#7a4aa0':'#a02a22',16,140,.7,3.5);
  const b=e.boss?.25:e.elite?.1:0;
  if(e.boss){stairs.active=true;const fin=arenaOn?e.b5:lvl===LV;if(!arenaOn)msg(fin?'The guardian is slain. The way back to camp is open.':'The way down is open.','#ffd24a');shake=14;const t=(dun-1)/4,n=dun<=2?1:Math.round(fin?1+4*t:1+2*t);for(let i=0;i<n;i++){let it=genItem(depth,b,2);if(fin&&i===0&&dun<=2)it=genItem(depth,0,3);else if(chance(.26*t)&&it.rar<3)it=genItem(depth,0,3);drop(e.x,e.y,{k:'item',it})}}
- else{if(chance(.26+(e.elite?.5:0)))drop(e.x,e.y,{k:'item',it:genItem(depth,b)});if(chance(.35))drop(e.x,e.y,{k:'gold',amt:ri(3,9)*depth});if(!arenaOn&&chance(.1))drop(e.x,e.y,{k:'hp'});if(!arenaOn&&chance(.08))drop(e.x,e.y,{k:'mp'})}}
+ else{if(chance((.26+(e.elite?.5:0))*(P.nm&&!arenaOn?1.4:1)))drop(e.x,e.y,{k:'item',it:genItem(depth,b)});if(chance(.35))drop(e.x,e.y,{k:'gold',amt:Math.round(ri(3,9)*depth*(P.nm&&!arenaOn?1.5:1))});if(!arenaOn&&chance(.1))drop(e.x,e.y,{k:'hp'});if(!arenaOn&&chance(.08))drop(e.x,e.y,{k:'mp'});if(!arenaOn&&acted(0)&&chance(.05))drop(e.x,e.y,{k:'psn'})}}
 function hurtPlayer(d,from){if(P.dead||P.leap||P.inv>0)return;
  const ar=armorNow();d*=1-clamp(ar/(ar+30+P.lvl*8),0,.75);d=Math.max(1,Math.round(d));
  if(P.shield>0){const a=Math.min(P.shield,d);P.shield-=a;d-=a;float(P.x,P.y-20,'absorb','#d9d2bd')}

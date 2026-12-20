@@ -46,9 +46,9 @@ function forgeHUD(){
  const two=VW>=640,w=Math.min(two?600:470,VW-12),x=(VW-w)/2,it=fgItem(),n=it?it.cr.attrs.length:0,free2=CAFF.filter(a=>!(it&&it.cr.attrs.some(b=>b.k===a.k)));
  const rows=two?Math.max(n+1,free2.length+1):n+1+free2.length+1,h=Math.min(VH-12,Math.max(250,84+(it?64:0)+rows*30+(it?0:150)+30)),y=Math.max(6,(VH-h-(touchMode?0:70))/2);
  g.fillStyle='rgba(14,9,7,.97)';g.fillRect(x,y,w,h);g.strokeStyle='#8a6a44';g.lineWidth=2;g.strokeRect(x,y,w,h);
- shadowText("Feckard's Forge",x+14,y+26,`700 17px ${FD}`,'#ff8a2a');shadowText(`${fgNum(P.gold)} gold`,x+w-44,y+26,`600 14px ${FD}`,'#e8c24a','right');
+ shadowText("Brunna's Forge",x+14,y+26,`700 17px ${FD}`,'#ff8a2a');shadowText(`${fgNum(P.gold)} gold`,x+w-44,y+26,`600 14px ${FD}`,'#e8c24a','right');
  buttons.push({id:'shopx',x:x+w-18,y:y+18,r:13});g.strokeStyle='#8a6a44';g.lineWidth=1.5;g.beginPath();g.arc(x+w-18,y+18,13,0,7);g.stroke();shadowText('X',x+w-18,y+23,`600 13px ${FD}`,'#e9dcc0','center');
- fgBtn('fg:back',x+196,y+20,84,24,'< Shop','#8a6a44',true);
+
  const tw=(w-16)/5;SLOTS.forEach((s,i)=>{const cx=x+8+tw*(i+.5),sel=s===fgSlot;buttons.push({id:'fg:tab:'+s,x:cx,y:y+52,w:tw-4,h:28});g.fillStyle=sel?'#3a2616':'#1c140f';g.fillRect(cx-tw/2+2,y+38,tw-4,28);g.strokeStyle=sel?'#ff8a2a':'#3a2a20';g.lineWidth=1.5;g.strokeRect(cx-tw/2+2.5,y+38.5,tw-5,27);
   shadowText(s[0].toUpperCase()+s.slice(1),cx,y+57,`600 12px ${FD}`,sel?'#ffd24a':P.gear[s]&&P.gear[s].crafted?'#5fe05f':'#9b8a6e','center')});
  let by=y+82;
