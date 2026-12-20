@@ -4,17 +4,17 @@
 let menu=null;const SPOTS=[];
 function buildSpots(){SPOTS.length=0;const at=(x,y)=>({x:x*T+T/2,y:y*T+T/2});
  const S=(o,x,y)=>SPOTS.push(Object.assign(o,at(x,y)));
- S({id:'alch',act:0,name:'Marlow the Alchemist',empty:"Alchemist's bench",c:'#9bd47a',txt:['Dusty bottles line a warped bench. Something dark has dried at the bottom of a cracked flask. Whoever worked here left in a hurry... or was taken.','Every bottle is labelled in a neat, patient hand. The last label reads only: "For the water."']},13,31);
- S({id:'den',act:1,name:'The Den',empty:'Empty nest',c:'#d9a84a',txt:['A nest of old straw and a few gnawed bones. The straw is pressed into the shape of something large that slept here once. It is not warm.','Three shallow hollows in the straw, each about the size of an egg. Sand sifts from nowhere and fills them in.']},13,40);
- S({id:'forge',act:2,name:'Brunna the Forge Master',empty:'Cold forge',c:'#ff7a2a',txt:['A cold anvil sits beneath a rusted bellows. The hammer lies where it was dropped. Cinders drift in a draught that comes from nowhere.','The anvil bears a maker\'s mark you do not recognise, scratched over again and again. As if someone wanted the world to remember her name.']},51,31);
- S({id:'runes',act:3,name:'Tamsin the Rune-Keeper',empty:'Empty table',c:'#8fd8ff',txt:['A stone table carved with strange runes that no longer glow. Frost clings to its legs even beside the fire. It has not been used in a very long time.','Two stools, one worn smooth and one barely touched. Whoever sat on the second one never finished learning.']},51,40);
- S({id:'seal',act:0,name:'The Seal Stone',empty:'Dim stone',c:'#e8c24a',txt:['A ring of old stones around a hollow socket. Five notches cut into its face, all dull. The fire\'s glow seems to bend toward it.','The stone is faintly warm, as if something beneath it is breathing very slowly.']},41,42);
- S({id:'obelisk',act:4,name:'The Star Obelisk',empty:'Cracked obelisk',c:'#c07aff',txt:['A tall black obelisk, split by a long crack and threaded with the ghost of starlight. It hums when no one is listening.','You feel, very faintly, that the sky above it is looking back.']},23,42)}
+ S({id:'alch',act:0,name:'Marlow the Alchemist',empty:"Alchemist's bench",c:'#9bd47a',txt:FORE.alch},13,31);
+ S({id:'den',act:1,name:'The Den',empty:'Empty nest',c:'#d9a84a',txt:FORE.den},13,40);
+ S({id:'forge',act:2,name:'Brunna the Forge Master',empty:'Cold forge',c:'#ff7a2a',txt:FORE.forge},51,31);
+ S({id:'runes',act:3,name:'Tamsin the Rune-Keeper',empty:'Empty table',c:'#8fd8ff',txt:FORE.runes},51,40);
+ S({id:'seal',act:0,name:'The Seal Stone',empty:'Dim stone',c:'#e8c24a',txt:FORE.seal},41,42);
+ S({id:'obelisk',act:4,name:'The Star Obelisk',empty:'Cracked obelisk',c:'#c07aff',txt:FORE.obelisk},23,42)}
 const spotOpen=s=>acted(s.act);
 function nearSpot(r){let b=null,bd=r||110;for(const s of SPOTS){const d=dist(P,s);if(d<bd){bd=d;b=s}}return b}
 function openMenu(m){menu=m;shopOpen=false;sfx('pick')}
-const closeMenu=()=>{menu=null};
-function spotUse(s){if(!spotOpen(s)){const i=(s.n=((s.n||0)+1))%s.txt.length;openMenu({title:s.empty,lines:()=>[s.txt[i]],rows:()=>[{l:'Step back',fn:closeMenu}],spot:s});return}
+const closeMenu=()=>{menu=null;voiceStop()};
+function spotUse(s){if(!spotOpen(s)){const i=(s.n=((s.n||0)+1))%s.txt.length;openMenu({title:s.empty,lines:()=>[s.txt[i]],rows:()=>[{l:'Step back',fn:()=>{voiceStop();closeMenu()}}],spot:s});voicePlay(s.txt[i]);return}
  ({alch:alchMenu,den:denMenu,forge:forgeOpen,runes:runesMenu,seal:sealMenu,obelisk:nmMenu})[s.id](s)}
 function spotHint(){if(shopOpen||menu||P.dead)return;const s=nearSpot();if(!s)return;
  shadowText(`${touchMode?'Tap':'Press F to'} ${spotOpen(s)?'speak with':'investigate'} ${spotOpen(s)?s.name.replace(/^The /,'the '):'the '+s.empty.toLowerCase()}`.replace('Tap speak','Tap to speak').replace('Tap investigate','Tap to investigate'),VW/2,VH*.7-26,`italic 400 15px ${FB}`,'#e9dcc0','center')}

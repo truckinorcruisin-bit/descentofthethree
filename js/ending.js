@@ -1,6 +1,6 @@
 /* Ending scene, name entry and the Hall of Heroes leaderboards: Main Quest and Endless Arena (browser localStorage, plus Firebase when LB_URL is set). */
 const $=id=>document.getElementById(id);
-const GV=typeof GAME_VERSION==='undefined'?'unknown':GAME_VERSION; // survives a config.js that lacks the GAME_VERSION line
+const GV=typeof GAME_VERSION==='undefined'?'unknown':GAME_VERSION; // set in js/version.js
 const fmtT=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
 const esc=s=>String(s).replace(/[^A-Za-z0-9 .\-]/g,'');
 const LBK=m=>m==='arena'?'dot-lba':'dot-lb',LBP=m=>m==='arena'?'arena':'scores';
@@ -12,12 +12,17 @@ async function lbGet(m){if(lbBase()){try{const c=new AbortController();setTimeou
 async function lbPost(e,m){const c=new AbortController();setTimeout(()=>c.abort(),8000);const r=await fetch(lbBase()+'/'+LBP(m)+'.json',{method:'POST',body:JSON.stringify(e),signal:c.signal});if(!r.ok){let b='';try{b=(await r.text()).slice(0,120)}catch(x){}throw new Error('HTTP '+r.status+' '+b)}return (await r.json()).name}
 // Approximate location (city, region, country) from the player's connection, only saved if they tick the box.
 let LOC=null;const escH=s=>String(s==null?'':s).replace(/[&<>"'`]/g,'');
+let locP=null;
 async function locLookup(){LOC=null;const t=$('loctxt'),cb=$('locok');cb.disabled=true;t.textContent='Looking up your location...';
- const get=async(u,f)=>{const c=new AbortController();setTimeout(()=>c.abort(),4500);const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;return f(await r.json())};
- const ok=o=>o&&(o.c||o.cc)?o:null;
- try{LOC=ok(await get('https://ipwho.is/',j=>j.success===false?null:{c:j.city,r:j.region,cc:j.country_code}))}catch(e){}
- if(!LOC)try{LOC=ok(await get('https://ipapi.co/json/',j=>j.error?null:{c:j.city,r:j.region,cc:j.country_code}))}catch(e){}
- if(LOC){for(const k in LOC)LOC[k]=escH(LOC[k]).slice(0,40);cb.disabled=false;t.textContent='Show my location on the leaderboard: '+[LOC.c,LOC.r,LOC.cc].filter(Boolean).join(', ')}
+ const get=(u,f)=>new Promise((res,rej)=>{const c=new AbortController();const id=setTimeout(()=>c.abort(),6000);fetch(u,{signal:c.signal}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{clearTimeout(id);const o=f(j);o&&(o.c||o.cc)?res(o):rej()}).catch(()=>rej())});
+ const first=ps=>new Promise(res=>{let n=ps.length;ps.forEach(p=>p.then(res,()=>{if(--n===0)res(null)}))});
+ LOC=await first([
+  get('https://ipwho.is/',j=>j.success===false?null:{c:j.city,r:j.region,cc:j.country_code}),
+  get('https://get.geojs.io/v1/ip/geo.json',j=>({c:j.city,r:j.region,cc:j.country_code})),
+  get('https://ipapi.co/json/',j=>j.error?null:{c:j.city,r:j.region,cc:j.country_code}),
+  get('https://api.country.is/',j=>({cc:j.country}))]);
+ if(!LOC){try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'',p=z.split('/');if(p.length>1)LOC={c:p[p.length-1].replace(/_/g,' '),r:'',cc:''}}catch(e){}}
+ if(LOC){for(const k in LOC)LOC[k]=escH(LOC[k]||'').slice(0,40);cb.disabled=false;t.textContent='Show my location on the leaderboard: '+[LOC.c,LOC.r,LOC.cc].filter(Boolean).join(', ')}
  else{cb.checked=false;t.textContent='Location unavailable (it will not be saved)'}}
 const arT=()=>Math.round(P.playT-AR.t0);
 const stats=()=>entryMode==='arena'?{h:P.c.name,t:arT(),g:P.goldEarned-AR.g0,k:P.kills-AR.k0,l:P.lvl,w:AR.cleared}:{h:P.c.name,t:Math.round(P.playT),g:P.goldEarned,k:P.kills,l:P.lvl};
@@ -27,12 +32,12 @@ function victory(){state='end';paused=false;P.beat=true;entryMode='main';
 function showEntry(){$('roll').hidden=true;$('skip').hidden=true;$('entry').hidden=false;const s=stats(),ar=entryMode==='arena';
  $('etitle').textContent=ar?'Arena Over':'Name Your Legend';
  $('wstats').textContent=`${s.h} · ${ar?s.w+' rounds cleared · ':'Level '+s.l+' · '}${fmtT(s.t)} · ${s.g} gold · ${s.k} slain`+(P.cheat?' · TEST RUN: online saving is off (see Test menu)':'');
- $('nm').value='';$('savescore').disabled=true;$('locok').checked=true;locLookup();setTimeout(()=>$('nm').focus(),50)}
+ $('nm').value='';$('savescore').disabled=true;$('locok').checked=true;locP=locLookup();setTimeout(()=>$('nm').focus(),50)}
 $('skip').onclick=showEntry;
 $('nm').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');$('savescore').disabled=e.target.value.length!==3};
 $('nm').onkeydown=e=>{if(e.key==='Enter'&&!$('savescore').disabled)$('savescore').click()};
 $('savescore').onclick=async()=>{lbSeen.main=lbSeen.arena=null;try{await doSave()}catch(x){$('savescore').disabled=false;$('wstats').textContent='Could not save: '+(x&&x.message||x)}};
-async function doSave(){const n=$('nm').value;if(n.length!==3)return;$('savescore').disabled=true;const m=entryMode;
+async function doSave(){const n=$('nm').value;if(n.length!==3)return;$('savescore').disabled=true;const m=entryMode;try{await locP}catch(x){}
  const e=Object.assign({n,d:Date.now(),v:GV},stats());if(LOC&&$('locok').checked){e.c=LOC.c||'';e.r=LOC.r||'';e.cc=LOC.cc||''}
  const a=lbLoad(m);a.push(e);try{localStorage.setItem(LBK(m),JSON.stringify(a))}catch(x){}lbNew=e;
  lbErr='';if(P.cheat&&!P.testOnline)lbErr='Test run: this score is saved on this browser only, not online. (Test menu > "Online saves" lets test runs post to the shared board.)';

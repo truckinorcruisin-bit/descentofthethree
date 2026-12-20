@@ -28,7 +28,14 @@ function qObj(d,lv,beat){const D=DUN[d-1],nl=[...new Set(D.pool.map(k=>ET[k].n.t
  else o.push(`Only ${D.b5} stands between you and the next gate. Go back to level ${LV} of the ${D.n} and finish it.`);
  if(!beat&&d<5)o.push(`When ${D.b5.split(',')[0]} falls, the gate to the ${DUN[d].n} will unseal. ${HINT[d-1]}`);
  return o}
-function voiceCatalog(){const s=new Set(),add=t=>s.add(t);DLORE.forEach(a=>a.forEach(add));TIPS.forEach(add);LIFE.forEach(add);add(GREETING);
+/* What Feckard murmurs when you investigate an abandoned corner of camp (also spoken aloud). */
+const FORE={alch:['Dusty bottles line a warped bench. Something dark has dried at the bottom of a cracked flask. Whoever worked here left in a hurry... or was taken.','Every bottle is labelled in a neat, patient hand. The last label reads only: "For the water."'],
+ den:['A nest of old straw and a few gnawed bones. The straw is pressed into the shape of something large that slept here once. It is not warm.','Three shallow hollows in the straw, each about the size of an egg. Sand sifts from nowhere and fills them in.'],
+ forge:['A cold anvil sits beneath a rusted bellows. The hammer lies where it was dropped. Cinders drift in a draught that comes from nowhere.','The anvil bears a maker\'s mark you do not recognise, scratched over again and again. As if someone wanted the world to remember her name.'],
+ runes:['A stone table carved with strange runes that no longer glow. Frost clings to its legs even beside the fire. It has not been used in a very long time.','Two stools, one worn smooth and one barely touched. Whoever sat on the second one never finished learning.'],
+ seal:['A ring of old stones around a hollow socket. Five notches cut into its face, all dull. The fire\'s glow seems to bend toward it.','The stone is faintly warm, as if something beneath it is breathing very slowly.'],
+ obelisk:['A tall black obelisk, split by a long crack and threaded with the ghost of starlight. It hums when no one is listening.','You feel, very faintly, that the sky above it is looking back.']};
+function voiceCatalog(){const s=new Set(),add=t=>s.add(t);Object.values(FORE).forEach(a=>a.forEach(add));DLORE.forEach(a=>a.forEach(add));TIPS.forEach(add);LIFE.forEach(add);add(GREETING);
  for(let d=1;d<=5;d++){for(const lv of [1,2,3])qObj(d,lv,false).forEach(add);add(CT.under(d))}
  qObj(1,1,true).forEach(add);[CT.locked,CT.ready,CT.room,CT.reroll,CT.price(),CT.special()].forEach(add);return [...s]}
 function questLines(){const d=Math.min(P.unlocked||1,5),lv=P.prog[d]||1,o=qObj(d,lv,P.beat);
