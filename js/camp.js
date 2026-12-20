@@ -86,7 +86,8 @@ function shopClick(id){
  if(P.gear[s.it.slot])shopAsk=+id.slice(4);else shopBuy(s)}
 function fit(t,w){let s=t;while(g.measureText(s).width>w&&s.length>4)s=s.slice(0,-2);return s===t?t:s+'...'}
 function campHUD(){
- if(!shopOpen){shopAsk=null;shopTab='buy';fgAsk=false;if(dist(P,NPC)<170&&!P.dead)shadowText(touchMode?'Tap Feckard to trade':'Press F or click Feckard to trade',VW/2,VH*.7,`italic 400 15px ${FB}`,'#e9dcc0','center');return}
+ if(!shopOpen){voiceStop();shopAsk=null;shopTab='buy';fgAsk=false;if(dist(P,NPC)<170&&!P.dead)shadowText(touchMode?'Tap Feckard to trade':'Press F or click Feckard to trade',VW/2,VH*.7,`italic 400 15px ${FB}`,'#e9dcc0','center');return}
+ if(shopTab!=='talk')voiceStop();
  if(shopTab==='craft'){forgeHUD();return}
  if(shopTab==='talk'){talkHUD();return}
  const w=Math.min(470,VW-16),x=(VW-w)/2,rh=clamp((VH-170)/7.2,30,46),h=84+rh*7+8,y=Math.max(6,(VH-h-(touchMode?0:84))/2);

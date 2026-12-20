@@ -30,6 +30,7 @@ function forgeClick(id){const p=id.split(':'),it=fgItem();
  if(p[1]==='tab'){fgSlot=p[2];fgAsk=false;return}
  if(p[1]==='open'){shopTab='craft';return}
  if(p[1]==='talk'){talkOpen();return}
+ if(p[1]==='voice'){voiceToggle();return}
  if(p[1]==='q'){talkQuest();return}
  if(p[1]==='l'){talkLife();return}
  if(p[1]==='back'){shopTab='buy';fgAsk=false;return}
