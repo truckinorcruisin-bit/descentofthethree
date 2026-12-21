@@ -17,6 +17,13 @@ mikey:{name:'Mikey',role:'Barbarian-Warrior',col:'#8a2b22',res:'Fury',resCol:['#
  {n:'Leap Attack',ic:'leap',lv:2,mana:14,cd:4,d:'Jump to the cursor and slam the ground.'},
  {n:'War Cry',ic:'cry',lv:4,mana:12,cd:12,d:'Stun nearby foes. +40% damage and armor for 10s.'},
  {n:'Whirlwind',ic:'whirl',lv:6,mana:20,cd:6,d:'Spin through enemies, hitting all around you.'}]},
+steve:{name:'Steve',role:'Elf Ranger',col:'#3f9a3a',res:'Focus',resCol:['#9be07a','#2a6a1c'],hp:85,hpL:10,mp:70,mpL:7,dmg:9,dmgL:1.9,speed:182,armor:3,melee:false,range:420,acd:.4,weapons:['Bow','Longbow','Shortbow'],
+ desc:'Strikes from the wild with speed and precision. Deadly from afar, agile up close, and guided by the forest.',
+ skills:[
+ {n:'Fire Arrow',ic:'farrow',lv:1,mana:5,cd:.35,d:'Launch a magical fire arrow that burns enemies.'},
+ {n:'Triple Shot',ic:'triple',lv:2,mana:9,cd:1.1,d:'Fire three arrows at once.'},
+ {n:'Spinning Blade',ic:'sblade',lv:4,mana:16,cd:5,d:'Unleash a magical spinning sword attack that hits all nearby enemies.'},
+ {n:'Pathfinder',ic:'compass',lv:6,mana:8,cd:12,d:'Reveal the direction to your next objective with a mystical compass.'}]},
 mark:{name:'Mark',role:'Necromancer-Druid',col:'#2f6a42',res:'Essence',resCol:['#9be07a','#1f5a2a'],hp:90,hpL:10,mp:80,mpL:8,dmg:7,dmgL:1.6,speed:160,armor:3,melee:false,range:340,acd:.42,weapons:['Scythe','Wand','Totem'],
  desc:'Raises the dead, rots the living and wraps himself in bone.',
  skills:[

@@ -37,9 +37,10 @@ function draw(){
  const list=[...enemies,...minions.map(m=>(m.m=1,m)),P].filter(o=>Math.abs(o.x-cam.x)<VW/ZOOM/2+60&&Math.abs(o.y-cam.y)<VH/ZOOM/2+60).sort((a,b)=>a.y-b.y);
  for(const o of list){if(o===P){if(!P.dead){const mv=!!(P.moveTo||P.target||joy.id!==null||keys.w||keys.a||keys.s||keys.d||P.leap);drawHero(g,P.id,P.x,P.y+11,P.face,P.walk,mv&&!P.leap,P.swing,P.hitT)}}else if(o.m)drawMinion(o);else drawEnemy(o)}
  if(P.shield>0&&!P.dead){g.strokeStyle='rgba(233,226,207,.6)';g.lineWidth=2;g.beginPath();g.arc(P.x,P.y-2,18,0,7);g.stroke()}
- if(P.spin>0){g.strokeStyle='rgba(235,235,245,.75)';g.lineWidth=4;for(let i=0;i<2;i++){g.beginPath();g.arc(P.x,P.y,56,P.spinA+i*Math.PI,P.spinA+i*Math.PI+1.2);g.stroke()}}
+ if(P.spin>0){g.strokeStyle=P.spinCol||'rgba(235,235,245,.75)';g.lineWidth=4;for(let i=0;i<2;i++){g.beginPath();g.arc(P.x,P.y,56,P.spinA+i*Math.PI,P.spinA+i*Math.PI+1.2);g.stroke()}}
+ if(P.path>0&&!P.dead)drawCompass();
  if(P.swing){g.strokeStyle=`rgba(255,240,220,${P.swing.t*4})`;g.lineWidth=5;g.beginPath();g.arc(P.x,P.y,P.swing.range*.9,P.swing.a-P.swing.arc/2,P.swing.a+P.swing.arc/2);g.stroke()}
- for(const p of projs){g.shadowColor=p.col;g.shadowBlur=12;g.fillStyle=p.col;if(p.spear){const a=Math.atan2(p.vy,p.vx);g.strokeStyle=p.col;g.lineWidth=4;g.beginPath();g.moveTo(p.x-Math.cos(a)*24,p.y-Math.sin(a)*24);g.lineTo(p.x+Math.cos(a)*8,p.y+Math.sin(a)*8);g.stroke()}else{g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}g.shadowBlur=0}
+ for(const p of projs){g.shadowColor=p.col;g.shadowBlur=12;g.fillStyle=p.col;if(p.spear){const a=Math.atan2(p.vy,p.vx);g.strokeStyle=p.col;g.lineWidth=p.arrow?2.4:4;g.beginPath();g.moveTo(p.x-Math.cos(a)*(p.arrow?20:24),p.y-Math.sin(a)*(p.arrow?20:24));g.lineTo(p.x+Math.cos(a)*8,p.y+Math.sin(a)*8);g.stroke()}else{g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}g.shadowBlur=0}
  drawHaz(g);for(const r of rings){const k=r.t/r.T;g.strokeStyle=r.col;g.globalAlpha=1-k;g.lineWidth=r.lw;g.beginPath();g.arc(r.x,r.y,r.r0+(r.r1-r.r0)*k,0,7);g.stroke();g.globalAlpha=1}
  for(const b of bolts){g.globalAlpha=1-b.t/b.T;g.strokeStyle=b.col;g.shadowColor=b.col;g.shadowBlur=12;g.lineWidth=3;g.beginPath();b.pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();g.shadowBlur=0;g.globalAlpha=1}
  for(const p of parts){g.globalAlpha=Math.max(0,p.t/p.T);g.fillStyle=p.col;g.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)}g.globalAlpha=1;
@@ -55,3 +56,13 @@ function draw(){
  g.setTransform(DPR,0,0,DPR,0,0);drawHUD();
  if(fade>0){g.fillStyle=`rgba(0,0,0,${Math.min(1,fade)})`;g.fillRect(0,0,VW,VH)}
 }
+
+/* Pathfinder: a glowing compass ring around the hero with an arrow toward the next objective. */
+function objective(){if(arenaOn){let b=null,bd=1e9;for(const e of enemies)if(!e.dead){const d=dist(e,P);if(d<bd){bd=d;b=e}}return b}
+ if(!dun)return P.beat?ARENA:GATES[Math.min(P.unlocked||1,5)-1];
+ return boss&&!boss.dead?boss:stairs}
+function drawCompass(){const o=objective();if(!o)return;const a=Math.atan2(o.y-P.y,o.x-P.x),R=50,pu=.5+.5*Math.sin(time*6),fade=Math.min(1,P.path/2);
+ g.save();g.globalAlpha=fade;g.shadowColor='#9be07a';g.shadowBlur=14;g.strokeStyle='rgba(155,224,122,.55)';g.lineWidth=2;g.beginPath();g.arc(P.x,P.y,R,0,7);g.stroke();
+ for(let i=0;i<8;i++){const q=i*.785;g.beginPath();g.moveTo(P.x+Math.cos(q)*R,P.y+Math.sin(q)*R);g.lineTo(P.x+Math.cos(q)*(R+(i%2?4:8)),P.y+Math.sin(q)*(R+(i%2?4:8)));g.stroke()}
+ const tx=P.x+Math.cos(a)*(R+6),ty=P.y+Math.sin(a)*(R+6);g.fillStyle=`rgba(210,255,170,${.7+.3*pu})`;g.beginPath();g.moveTo(tx+Math.cos(a)*16,ty+Math.sin(a)*16);g.lineTo(tx+Math.cos(a+2.3)*11,ty+Math.sin(a+2.3)*11);g.lineTo(tx+Math.cos(a-2.3)*11,ty+Math.sin(a-2.3)*11);g.closePath();g.fill();
+ g.shadowBlur=0;g.font=`600 11px ${FB}`;g.textAlign='center';g.fillStyle='#d8f0b8';g.fillText(Math.round(dist(o,P)/T)+' paces',P.x+Math.cos(a)*(R+34),P.y+Math.sin(a)*(R+34)+4);g.restore()}

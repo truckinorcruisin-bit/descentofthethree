@@ -14,7 +14,12 @@ mikey:[
  (a)=>{arcStrike(a,78,1.6,dmgNow()*3,{stun:.9,kb:45});shake=4;sfx('boom')},
  (a,aim)=>{const d=Math.min(290,dist(P,aim));let x=P.x,y=P.y;for(let s=8;s<=d;s+=8){const nx=P.x+Math.cos(a)*s,ny=P.y+Math.sin(a)*s;if(!free(nx,ny,P.r*.75))break;x=nx;y=ny}P.leap={sx:P.x,sy:P.y,tx:x,ty:y,t:0,T:.32};P.moveTo=null},
  ()=>{P.war=10;strike(P.x,P.y,170,0,{stun:.8,kb:50});ring(P.x,P.y,10,170,'#ffa04a',.5,4);sfx('boom');shake=5;msg('War Cry: +40% damage and armor','#ffa04a')},
- ()=>{P.spin=1.6;P.spinTick=0;P.moveTo=null}],
+ ()=>{P.spin=1.6;P.spinTick=0;P.spinCol=null;P.moveTo=null}],
+steve:[
+ (a)=>{shoot(a,{sp:640,range:560,dmg:dmgNow()*2,col:'#ff8a2a',aoe:36,r:5,arrow:true,burn:true})},
+ (a)=>{for(let i=-1;i<=1;i++)shoot(a+i*.17,{sp:620,range:520,dmg:dmgNow()*1.5,col:'#c8f0a0',r:5,arrow:true});burst(P.x,P.y,'#9be07a',8,120,.3,2)},
+ ()=>{P.spin=1.6;P.spinTick=0;P.spinCol='#9be07a';P.moveTo=null},
+ ()=>{P.path=25;ring(P.x,P.y,8,70,'#9be07a',.5,3);msg('The compass awakens','#9be07a')}],
 mark:[
  (a)=>{shoot(a,{sp:680,range:580,dmg:dmgNow()*2.4,col:'#e9e2cf',pierce:true,r:7,spear:true})},
  (a,aim)=>{if(minions.filter(m=>!m.pet).length>=maxMin()){msg(`You can only control ${maxMin()} skeletons`,'#9b8a6e');return false}
@@ -31,5 +36,6 @@ function tryCast(i){if(state!=='play'||P.dead||paused)return;const s=P.c.skills[
 function basicAttack(a){if(P.atkCd>0||P.dead)return false;P.face=a;P.atkCd=P.c.acd;
  if(P.id==='mikey'){arcStrike(a,66,1.8,dmgNow()*1.5)}
  else if(P.id==='sean')shoot(a,{sp:560,range:400,dmg:dmgNow(),col:'#b79cff',r:4});
+ else if(P.id==='steve')shoot(a,{sp:660,range:460,dmg:dmgNow()*.95,col:'#e8f0c8',r:4,arrow:true});
  else shoot(a,{sp:500,range:360,dmg:dmgNow()*.95,col:'#e9e2cf',r:4});
  sfx('cast');procOnAttack(a,.25);return true}

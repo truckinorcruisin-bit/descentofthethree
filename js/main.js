@@ -3,7 +3,7 @@
 /* ---------- title / flow ---------- */
 function portrait(cnv,id){const c=cnv.getContext('2d');c.fillStyle='#120d0a';c.fillRect(0,0,150,150);const gr=c.createRadialGradient(75,90,5,75,90,80);gr.addColorStop(0,'#3a2216');gr.addColorStop(1,'#120d0a');c.fillStyle=gr;c.fillRect(0,0,150,150);c.save();c.scale(2,2);drawHero(c,id,37,70,.3,0,false,null,0);c.restore()}
 const cardsEl=document.getElementById('cards');
-for(const id of ['sean','mikey','mark']){const c=CL[id],b=document.createElement('button');b.className='card';b.innerHTML=`<canvas width="150" height="150"></canvas><h2>${c.name}</h2><div class="role">${c.role}</div><p>${c.desc}</p><ul>${c.skills.map(s=>`<li><b>${s.n}</b> (Lv ${s.lv}): ${s.d}</li>`).join('')}</ul>`;
+for(const id of ['sean','mikey','mark','steve']){const c=CL[id],b=document.createElement('button');b.className='card';b.innerHTML=`<canvas width="150" height="150"></canvas><h2>${c.name}</h2><div class="role">${c.role}</div><p>${c.desc}</p><ul>${c.skills.map(s=>`<li><b>${s.n}</b> (Lv ${s.lv}): ${s.d}</li>`).join('')}</ul>`;
  b.addEventListener('click',()=>startGame(id));cardsEl.appendChild(b);portrait(b.querySelector('canvas'),id)}
 function showBest(){try{const b=+localStorage.getItem('dot-best')||0;document.getElementById('best').textContent=b?`Deepest descent so far: depth ${b}`:''}catch(e){}}
 function startGame(id){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}document.getElementById('title').hidden=true;document.getElementById('dead').hidden=true;resize();newHero(id);state='play';paused=false;fade=0;fadeDir=0}

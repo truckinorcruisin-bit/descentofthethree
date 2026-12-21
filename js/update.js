@@ -4,7 +4,7 @@
 function stepTo(ent,tx,ty,field,sp,dt){let wx=tx,wy=ty;if(field&&!los(ent,{x:tx,y:ty})){const w=flowDir(field,ent.x,ent.y);if(w){wx=w.x;wy=w.y}}
  const a=Math.atan2(wy-ent.y,wx-ent.x),d=Math.hypot(wx-ent.x,wy-ent.y),st=Math.min(sp*dt,d);moveEnt(ent,Math.cos(a)*st,Math.sin(a)*st);ent.face=a;return Math.hypot(tx-ent.x,ty-ent.y)}
 function updPlayer(dt){
- for(let i=0;i<4;i++)P.cd[i]-=dt;P.atkCd-=dt;P.pcd=(P.pcd||0)-dt;P.psnCd=(P.psnCd||0)-dt;P.potCd-=dt;P.inv-=dt;P.hitT=(P.hitT||0)-dt;P.war-=dt;
+ for(let i=0;i<4;i++)P.cd[i]-=dt;P.atkCd-=dt;P.pcd=(P.pcd||0)-dt;P.psnCd=(P.psnCd||0)-dt;P.potCd-=dt;P.inv-=dt;P.hitT=(P.hitT||0)-dt;P.war-=dt;P.path=(P.path||0)-dt;
  if(P.shieldT>0){P.shieldT-=dt;if(P.shieldT<=0)P.shield=0}
  const regen=P.id==='mikey'?.4:1+P.lvl*.1;P.mp=Math.min(P.mpMax,P.mp+regen*dt);P.hp=Math.min(P.hpMax,P.hp+(.6+P.lvl*.15)*dt);
  if(P.swing){P.swing.t-=dt;if(P.swing.t<=0)P.swing=null}
@@ -80,6 +80,7 @@ function updProj(p,dt){const sx=p.vx*dt,sy=p.vy*dt;p.x+=sx;p.y+=sy;p.life-=dt;
  if(Math.random()<.7&&parts.length<700)parts.push({x:p.x,y:p.y,vx:rnd(-20,20),vy:rnd(-20,20),t:.25,T:.25,col:p.col,s:p.r*.6});
  if(solid(p.x,p.y)){p.life=0;burst(p.x,p.y,p.col,6,90,.3,2);if(p.aoe)strike(p.x-sx,p.y-sy,p.aoe,p.dmg*.6)}
  else if(p.from==='p'){smash(p.x,p.y,p.r);for(const e of enemies){if(e.dead||p.hit.has(e))continue;if(Math.hypot(e.x-p.x,e.y-p.y)<e.r+p.r){p.hit.add(e);hurt(e,p.dmg,{p:true});
+   if(p.burn)areas.push({x:p.x,y:p.y,r:34,life:2.6,t:0,tick:0,dmg:dmgNow()*.3});
    if(p.aoe){strike(p.x,p.y,p.aoe,p.dmg*.6);ring(p.x,p.y,6,p.aoe,'#ff9a3a',.3,3);burst(p.x,p.y,'#ff9a3a',14,160,.4,3);sfx('boom')}
    if(!p.pierce){p.life=0;break}}}}
  else{if(!P.dead&&Math.hypot(P.x-p.x,P.y-p.y)<P.r+p.r){hurtPlayer(p.dmg);p.life=0}else for(const m of minions)if(!m.dead&&Math.hypot(m.x-p.x,m.y-p.y)<m.r+p.r){m.hp-=p.dmg;m.flash=.1;p.life=0;if(m.hp<=0){m.dead=true;burst(m.x,m.y,'#9be07a',14,120,.5,3)}break}}}
