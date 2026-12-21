@@ -17,7 +17,7 @@
           ".validate": "newData.isString() && newData.val().matches(/^[A-Z0-9]{3}$/)"
         },
         "h": {
-          ".validate": "newData.val()=='Sean' || newData.val()=='Mikey' || newData.val()=='Mark'"
+          ".validate": "newData.val()=='Sean' || newData.val()=='Mikey' || newData.val()=='Mark' || newData.val()=='Steve'"
         },
         "t": {
           ".validate": "newData.isNumber() && newData.val()>=0 && newData.val()<=8640000"
@@ -67,7 +67,7 @@
           ".validate": "newData.isString() && newData.val().matches(/^[A-Z0-9]{3}$/)"
         },
         "h": {
-          ".validate": "newData.val()=='Sean' || newData.val()=='Mikey' || newData.val()=='Mark'"
+          ".validate": "newData.val()=='Sean' || newData.val()=='Mikey' || newData.val()=='Mark' || newData.val()=='Steve'"
         },
         "t": {
           ".validate": "newData.isNumber() && newData.val()>=0 && newData.val()<=8640000"

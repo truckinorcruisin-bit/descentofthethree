@@ -2,7 +2,7 @@
 
 A Diablo-style dungeon crawler that runs in the browser. No build step, no dependencies, no framework. Plain HTML, CSS and JavaScript drawn on a canvas.
 
-Heroes: **Sean** (sorcerer-warlock), **Mikey** (barbarian-warrior), **Mark** (necromancer-druid).
+Heroes: **Sean** (sorcerer-warlock), **Mikey** (barbarian-warrior), **Mark** (necromancer-druid), **Steve** (elf ranger).
 
 ## Host it on GitHub Pages
 
