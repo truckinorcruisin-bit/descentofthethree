@@ -1,3 +1,3 @@
 /* The version shown on the title screen and saved with every leaderboard score.
    Change it each time you publish a new version. */
-const GAME_VERSION='v2.4 Elf Ranger';
+const GAME_VERSION='v2.5 Skill Sounds';

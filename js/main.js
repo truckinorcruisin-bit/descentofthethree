@@ -6,7 +6,7 @@ const cardsEl=document.getElementById('cards');
 for(const id of ['sean','mikey','mark','steve']){const c=CL[id],b=document.createElement('button');b.className='card';b.innerHTML=`<canvas width="150" height="150"></canvas><h2>${c.name}</h2><div class="role">${c.role}</div><p>${c.desc}</p><ul>${c.skills.map(s=>`<li><b>${s.n}</b> (Lv ${s.lv}): ${s.d}</li>`).join('')}</ul>`;
  b.addEventListener('click',()=>startGame(id));cardsEl.appendChild(b);portrait(b.querySelector('canvas'),id)}
 function showBest(){try{const b=+localStorage.getItem('dot-best')||0;document.getElementById('best').textContent=b?`Deepest descent so far: depth ${b}`:''}catch(e){}}
-function startGame(id){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}document.getElementById('title').hidden=true;document.getElementById('dead').hidden=true;resize();newHero(id);state='play';paused=false;fade=0;fadeDir=0}
+function startGame(id){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}document.getElementById('title').hidden=true;document.getElementById('dead').hidden=true;resize();newHero(id);sfxPreload(id);state='play';paused=false;fade=0;fadeDir=0}
 document.getElementById('rise').addEventListener('click',()=>{P.dead=false;state='play';P.hp=P.hpMax;P.mp=P.mpMax;P.x=P.sx;P.y=P.sy;P.inv=2.5;P.moveTo=null;P.target=null;cam.x=P.x;cam.y=P.y;document.getElementById('dead').hidden=true;msg('You rise again, lighter in coin.','#9b8a6e')});
 document.getElementById('swap').addEventListener('click',()=>{document.getElementById('dead').hidden=true;document.getElementById('title').hidden=false;state='title';showBest()});
 let last=performance.now();

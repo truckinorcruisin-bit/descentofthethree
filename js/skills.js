@@ -31,11 +31,11 @@ mark:[
 function tryCast(i){if(state!=='play'||P.dead||paused)return;const s=P.c.skills[i];
  if(P.lvl<s.lv){msg(`${s.n} unlocks at level ${s.lv}`,'#9b8a6e');return}
  const rn=(P.runes||[])[i],cost=Math.ceil(s.mana*(rn==='fury'?1.25:rn==='thrift'?.55:1));if(P.cd[i]>0)return;if(P.mp<cost){if(!msgs.length||msgs[0].t.indexOf('Not enough')<0)msg(`Not enough ${P.c.res}`,'#6f9cff');return}
- const aim=aimPoint(),a=Math.atan2(aim.y-P.y,aim.x-P.x);P.rm=rn==='fury'?1.4:1;const ok=FN[P.id][i](a,aim);P.rm=1;if(ok===false)return;
- P.mp-=cost;P.cd[i]=s.cd*(rn==='swift'?.65:1);P.face=a;if(rn==='echo'&&Math.random()<.35)P.echo.push({t:.3,i,a,aim});if(rn==='siphon')P.hp=Math.min(P.hpMax,P.hp+P.hpMax*.04);if(P.id!=='mikey'||i>1)sfx('cast');procOnAttack(a,.35)}
-function basicAttack(a){if(P.atkCd>0||P.dead)return false;P.face=a;P.atkCd=P.c.acd;
- if(P.id==='mikey'){arcStrike(a,66,1.8,dmgNow()*1.5)}
+ const aim=aimPoint(),a=Math.atan2(aim.y-P.y,aim.x-P.x);P.rm=rn==='fury'?1.4:1;const sn=skillSfxName(P.id,i),own=!!SFXBUF[sn];if(own)sfxQuiet++;let ok;try{ok=FN[P.id][i](a,aim)}finally{P.rm=1;if(own)sfxQuiet--}if(ok===false)return;if(own)sfxFile(sn);
+ P.mp-=cost;P.cd[i]=s.cd*(rn==='swift'?.65:1);P.face=a;if(rn==='echo'&&Math.random()<.35)P.echo.push({t:.3,i,a,aim});if(rn==='siphon')P.hp=Math.min(P.hpMax,P.hp+P.hpMax*.04);if(!own&&(P.id!=='mikey'||i>1))sfx('cast');procOnAttack(a,.35)}
+function basicAttack(a){if(P.atkCd>0||P.dead)return false;P.face=a;P.atkCd=P.c.acd;const an=attackSfxName(P.id),aown=!!SFXBUF[an];if(aown)sfxQuiet++;
+ try{if(P.id==='mikey'){arcStrike(a,66,1.8,dmgNow()*1.5)}
  else if(P.id==='sean')shoot(a,{sp:560,range:400,dmg:dmgNow(),col:'#b79cff',r:4});
  else if(P.id==='steve')shoot(a,{sp:660,range:460,dmg:dmgNow()*.95,col:'#e8f0c8',r:4,arrow:true});
  else shoot(a,{sp:500,range:360,dmg:dmgNow()*.95,col:'#e9e2cf',r:4});
- sfx('cast');procOnAttack(a,.25);return true}
+ sfx('cast')}finally{if(aown)sfxQuiet--}if(aown)sfxFile(an);procOnAttack(a,.25);return true}
