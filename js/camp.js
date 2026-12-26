@@ -8,7 +8,7 @@ const LORE=['Five gates, and nothing kind behind any of them. Start with the mir
 function travel(fn){if(!fadeDir){goFn=fn;fadeDir=1}}
 let SAVED={}; // levels you left through the camp portal, kept so you can resume them
 function stash(){if(!dun)return;P.prog[dun]=lvl;SAVED[dun+'.'+lvl]={map,expl,rooms,enemies:enemies.filter(e=>!e.dead),items,props,torches,stairs,boss,upS}}
-function enter(d,l){dun=d;lvl=l;depth=d?(d-1)*5+Math.ceil(l*5/3):0;arenaOn=false;if(d){P.maxD=Math.max(P.maxD||1,depth);P.prog[d]=l}shopOpen=false;menu=null;
+function enter(d,l){dun=d;lvl=l;if(d&&P.hc)P.deep=Math.max(P.deep||0,(d-1)*LV+l);depth=d?(d-1)*5+Math.ceil(l*5/3):0;arenaOn=false;if(d){P.maxD=Math.max(P.maxD||1,depth);P.prog[d]=l}shopOpen=false;menu=null;
  const s=d&&SAVED[d+'.'+l];
  if(s){delete SAVED[d+'.'+l];({map,expl,rooms,enemies,items,props,torches,stairs,boss,upS}=s);minions.forEach(m=>m.dead=true);minions=[];projs=[];haz=[];areas=[];parts=[];floats=[];rings=[];bolts=[];pfTile=-1;TH=DUN[d-1];
   if(!upS||!stairs){genLevel();return}P.x=upS.x+T*2;P.y=upS.y;P.sx=P.x;P.sy=P.y;P.moveTo=null;P.target=null;P.inv=1.5;banner={t:3.2,txt:TH.n+' - Level '+l,sub:'You return to where you left off'};if(!stairs||map[Math.floor(stairs.y/T)*MW+Math.floor(stairs.x/T)]!==0||!upS){genLevel();return}updFlow();cam.x=P.x;cam.y=P.y;return}
@@ -74,7 +74,7 @@ function campTalk(){if(dun||P.dead)return;if(menu){closeMenu();return}
 function npcTap(sx,sy){const w=toWorld(sx,sy);if(Math.hypot(w.x-NPC.x,w.y-NPC.y+6)<36){campTalk();return true}
  for(const s of SPOTS)if(Math.hypot(w.x-s.x,w.y-s.y+14)<48){if(dist(P,s)<130)spotUse(s);else msg('Walk closer.','#9b8a6e');return true}return false}
 const potPrice=()=>25+P.lvl*3;
-function shopBuy(s){P.gold-=s.price;s.sold=true;const old=P.gear[s.it.slot];if(old)P.gold+=Math.round(5+score(old)*.8);
+function shopBuy(s){P.gold-=s.price;s.sold=true;const old=P.gear[s.it.slot];if(old&&old.crafted)vaultPut(old);else if(old)P.gold+=Math.round(5+score(old)*.8);
  P.gear[s.it.slot]=s.it;recalc();msg(`Bought ${s.it.name}`,RAR[s.it.rar].c);sfx('pick')}
 function shopClick(id){
  if(id==='shopblk')return;
@@ -122,9 +122,9 @@ function shopConfirm(){
  g.font=`700 16px ${FB}`;shadowText(fit(it.name+' ('+RAR[it.rar].n+')',w-24),cx,y+74,`700 16px ${FB}`,RAR[it.rar].c,'center');
  shadowText('will replace your current',cx,y+98,`italic 400 12px ${FB}`,'#9b8a6e','center');
  g.font=`700 16px ${FB}`;shadowText(fit(old.name+' ('+itRar(old)+')',w-24),cx,y+118,`700 16px ${FB}`,itCol(old),'center');
- shadowText(`${d>=0?'+':''}${d} power  -  costs ${s.price}g, Feckard pays ${bb}g for yours`,cx,y+142,`400 12px ${FB}`,d>=0?'#8fd86a':'#e07a6a','center');
+ shadowText(`${d>=0?'+':''}${d} power  -  costs ${s.price}g${old.crafted?'':', Feckard pays '+bb+'g for yours'}`,cx,y+142,`400 12px ${FB}`,d>=0?'#8fd86a':'#e07a6a','center');
  if(dn)shadowText('Warning: this is a LOWER rarity than what you wear!',cx,y+158,`700 12px ${FB}`,'#ff6a5a','center');
- if(old.crafted)shadowText('Warning: this is your CRAFTED item. Its powers will be lost!',cx,y+174,`700 12px ${FB}`,'#ff6a5a','center');
+ if(old.crafted)shadowText('Note: your CRAFTED item goes to storage at the forge.',cx,y+174,`700 12px ${FB}`,'#5fe05f','center');
  const bw=(w-48)/2,by=y+h-30;
  buttons.push({id:'shopyes',x:x+16+bw/2,y:by,w:bw,h:36},{id:'shopno',x:x+w-16-bw/2,y:by,w:bw,h:36});
  g.fillStyle=dn?'#5a1a14':'#2a4a1c';g.fillRect(x+16,by-18,bw,36);g.strokeStyle=dn?'#ff6a5a':'#8fd86a';g.lineWidth=1.5;g.strokeRect(x+16,by-18,bw,36);

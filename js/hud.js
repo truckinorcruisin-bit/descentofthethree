@@ -38,13 +38,13 @@ function drawMini(x,y,s){if(time-mmT>.25){mmT=time;mg.clearRect(0,0,MW,MH);for(l
   for(const e of enemies)if(!e.dead&&expl[Math.floor(e.y/T)*MW+Math.floor(e.x/T)]&&dist(e,P)<260){mg.fillStyle='#d83a3a';mg.fillRect(Math.floor(e.x/T),Math.floor(e.y/T),1,1)}
   mg.fillStyle='#fff';mg.fillRect(Math.floor(P.x/T)-1,Math.floor(P.y/T)-1,3,3)}
  g.fillStyle='rgba(8,5,4,.7)';g.fillRect(x,y,s,s);g.imageSmoothingEnabled=false;g.drawImage(mm,x,y,s,s);g.strokeStyle='#5b4332';g.lineWidth=1;g.strokeRect(x+.5,y+.5,s-1,s-1)}
-const locName=()=>arenaOn?`Arena - Round ${AR.cleared+1}`:dun?`${TH.n} ${lvl}/${LV}`:'Camp';
+const locName=()=>(P.hc?'HC ':'')+(arenaOn?`Arena - Round ${AR.cleared+1}`:dun?`${TH.n} ${lvl}/${LV}`:'Camp');
 function shadowText(t,x,y,font,col,al){g.font=font;g.textAlign=al||'left';g.strokeStyle='#000';g.lineWidth=3;g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)}
 function drawHUD(){
  buttons=[];const c=P.c,wide=!touchMode&&VW>=680,sk=c.skills;
  if(wide){
   const R=clamp(VH*.1,40,60),y0=VH-16-R;orb(16+R,y0,R,P.hp/P.hpMax,['#e04040','#6a0f0f'],`${Math.ceil(P.hp)}/${P.hpMax}`);orb(VW-16-R,y0,R,P.mp/P.mpMax,c.resCol,`${Math.floor(P.mp)}/${P.mpMax}`);
-  const r=25,gap=10,ids=['hp','s0','s1','s2','s3','mp'].concat(acted(0)?['psn']:[]);
+  const r=25,gap=10,ids=['s0','s1','s2','s3','hp','mp'].concat(acted(0)?['psn']:[]);
   ids.forEach((id,i)=>{const x=VW/2+(i-(ids.length-1)/2)*(2*r+gap),y=VH-18-r;buttons.push({id,x,y,r});
    if(id==='hp')drawBtn(x,y,r,{pot:'#d83a3a',count:P.hpPot,key:'Q',cd:Math.max(0,P.potCd/1.2)});else if(id==='mp')drawBtn(x,y,r,{pot:c.resCol[0],count:P.mpPot,key:'E',cd:Math.max(0,P.potCd/1.2)});else if(id==='psn')drawBtn(x,y,r,{pot:'#5ad84a',count:P.psnPot||0,key:'R',cd:Math.max(0,(P.psnCd||0)/1)});
    else{const i2=+id[1],s=sk[i2];drawBtn(x,y,r,{ic:s.ic,key:String(i2+1),cd:P.cd[i2]>0?P.cd[i2]/s.cd:0,lock:P.lvl<s.lv?s.lv:0,dim:P.mp<s.mana,warn:P.mp<s.mana})}});
@@ -57,7 +57,10 @@ function drawHUD(){
   shadowText(`${Math.ceil(P.hp)}/${P.hpMax}`,20,24,`600 10px ${FD}`,'#fff');shadowText(`${c.name} Lv ${P.lvl} · ${locName()} · ${P.gold}g`,16,62,`600 12px ${FD}`,'#e9dcc0');
   const ax=VW-64,ay=VH-76;buttons.push({id:'atk',x:ax,y:ay,r:38});drawBtn(ax,ay,38,{ic:'atk'});
   for(let i=0;i<4;i++){const a=(180+32*i)*Math.PI/180,x=ax+Math.cos(a)*96,y=ay+Math.sin(a)*96,s=sk[i];buttons.push({id:'s'+i,x,y,r:28});drawBtn(x,y,28,{ic:s.ic,cd:P.cd[i]>0?P.cd[i]/s.cd:0,lock:P.lvl<s.lv?s.lv:0,dim:P.mp<s.mana,warn:P.mp<s.mana})}
-  buttons.push({id:'hp',x:42,y:VH-150,r:24},{id:'mp',x:42,y:VH-94,r:24});drawBtn(42,VH-150,24,{pot:'#d83a3a',count:P.hpPot,cd:Math.max(0,P.potCd/1.2)});drawBtn(42,VH-94,24,{pot:c.resCol[0],count:P.mpPot,cd:Math.max(0,P.potCd/1.2)});if(acted(0)){buttons.push({id:'psn',x:42,y:VH-206,r:24});drawBtn(42,VH-206,24,{pot:'#5ad84a',count:P.psnPot||0,cd:Math.max(0,(P.psnCd||0)/1)})}
+  /* potions on the right so the right thumb can throw them: a column at the screen edge when there is room, else a column beside the skill arc */
+  {const pr=22,room=(ay-124)-(151+pr)>=2*52+pr,px=room?VW-30:VW-226,py=room?ay-124-pr:ay,step=room?-52:-54,pl=[['hp',{pot:'#d83a3a',count:P.hpPot,cd:Math.max(0,P.potCd/1.2)}],['mp',{pot:c.resCol[0],count:P.mpPot,cd:Math.max(0,P.potCd/1.2)}]];
+   if(acted(0))pl.push(['psn',{pot:'#5ad84a',count:P.psnPot||0,cd:Math.max(0,(P.psnCd||0)/1)}]);
+   pl.forEach(([id,o],k)=>{const y=py+k*step;buttons.push({id,x:px,y,r:pr});drawBtn(px,y,pr,o)})}
   drawMini(VW-16-96,14,96);buttons.push({id:'char',x:VW-30,y:134,r:17},{id:'pause',x:VW-76,y:134,r:17});
   for(const [b,t] of [[buttons[buttons.length-2],'C'],[buttons[buttons.length-1],'II']]){g.fillStyle='rgba(12,8,6,.8)';g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill();g.strokeStyle='#8a6a44';g.lineWidth=1.5;g.stroke();shadowText(t,b.x,b.y+4,`600 12px ${FD}`,'#e9dcc0','center')}
   if(joy.id!==null){g.strokeStyle='rgba(233,220,192,.35)';g.lineWidth=2;g.beginPath();g.arc(joy.ox,joy.oy,48,0,7);g.stroke();g.fillStyle='rgba(233,220,192,.3)';g.beginPath();g.arc(joy.ox+joy.dx*48,joy.oy+joy.dy*48,20,0,7);g.fill()}

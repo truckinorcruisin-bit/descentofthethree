@@ -20,10 +20,14 @@ const CNAME={hp:'vitality',mp:'the arcane',dmgPct:'destruction',dmg:'carnage',ar
 function craftRebuild(it){const c=it.cr,s={},lines=[];let top=null;for(const a of c.attrs)if(!top||a.t>top.t)top=a;it.name=`${P.c.name}'s ${it.base.toLowerCase()} of ${top?CNAME[top.k]:'potential'}`;if(c.bk)s[c.bk]=c.bv;
  for(const a of c.attrs){const d=CAFF.find(x=>x.k===a.k),v=d.v[a.t];s[a.k]=(s[a.k]||0)+v;lines.push(d.f(v)+' ('+TIER[a.t].n+')')}
  if(c.sp)lines.push('On attack: '+SPELLS[c.sp].n);it.s=s;it.lines=lines;it.sp=c.sp||null;recalc()}
+/* Crafted items you swap out are kept in the vault so you can reclaim them and keep adding powers. */
+function vaultPut(it){(P.vault=P.vault||[]).push(it)}
+const vaultFor=slot=>(P.vault||[]).filter(i=>i.slot===slot);
+function vaultTake(i){const v=P.vault||[],it=v[i];if(!it)return;const old=P.gear[it.slot];v.splice(i,1);if(old){if(old.crafted)vaultPut(old);else P.gold+=Math.round(5+score(old)*.8)}P.gear[it.slot]=it;recalc();msg(`Reclaimed ${it.name}`,'#5fe05f');sfx('pick')}
 function pay(n){if(P.gold<n){msg('Not enough gold','#ff9a6a');return false}P.gold-=n;return true}
 function forgeNew(){const slot=fgSlot;if(!pay(CRAFT.base))return;const d=(P.maxD||1)+1,m=RAR[3].m,f={weapon:1,armor:1,helm:.5,boots:.4,ring:0}[slot];
  let bk=null,bv=0,base;if(slot==='weapon'){base=pick(P.c.weapons);bk='dmg';bv=Math.round((3+d*2.4)*m)}else{base=pick(BASES[slot]);if(f){bk='armor';bv=Math.round((4+d*2.2)*m*f)}}
- const it={slot,name:'',rar:3,s:{},lines:[],base,crafted:true,cr:{bk,bv,attrs:[],sp:null}},old=P.gear[slot];if(old)P.gold+=Math.round(5+score(old)*.8);
+ const it={slot,name:'',rar:3,s:{},lines:[],base,crafted:true,cr:{bk,bv,attrs:[],sp:null}},old=P.gear[slot];if(old&&old.crafted)vaultPut(old);else if(old)P.gold+=Math.round(5+score(old)*.8);
  P.gear[slot]=it;craftRebuild(it);msg(`Forged ${it.name}`,'#5fe05f');sfx('pick')}
 function forgeClick(id){const p=id.split(':'),it=fgItem();
  if(p[1]==='blk')return;
@@ -35,6 +39,7 @@ function forgeClick(id){const p=id.split(':'),it=fgItem();
  if(p[1]==='l'){talkLife();return}
  if(p[1]==='back'){shopTab='buy';fgAsk=false;return}
  if(p[1]==='forge'){if(P.gold<CRAFT.base){msg('Not enough gold','#ff9a6a');return}if(P.gear[fgSlot])fgAsk=true;else forgeNew();return}
+ if(p[1]==='vault'){vaultTake(+p[2]);return}
  if(p[1]==='no'){fgAsk=false;return}
  if(p[1]==='yes'){fgAsk=false;forgeNew();return}
  if(!it)return;
@@ -45,7 +50,7 @@ function forgeClick(id){const p=id.split(':'),it=fgItem();
 function fgBtn(id,cx,cy,bw,bh,label,col,on){buttons.push({id,x:cx,y:cy,w:bw,h:bh});g.fillStyle=on?'#2a1d14':'#17110e';g.fillRect(cx-bw/2,cy-bh/2,bw,bh);g.strokeStyle=on?col:'#3a2a20';g.lineWidth=1.5;g.strokeRect(cx-bw/2+.5,cy-bh/2+.5,bw-1,bh-1);shadowText(label,cx,cy+4,`600 12px ${FB}`,on?'#e9dcc0':'#7a6a5a','center')}
 function forgeHUD(){
  const two=VW>=640,w=Math.min(two?600:470,VW-12),x=(VW-w)/2,it=fgItem(),n=it?it.cr.attrs.length:0,free2=CAFF.filter(a=>!(it&&it.cr.attrs.some(b=>b.k===a.k)));
- const rows=two?Math.max(n+1,free2.length+1):n+1+free2.length+1,h=Math.min(VH-12,Math.max(250,84+(it?64:0)+rows*30+(it?0:150)+30)),y=Math.max(6,(VH-h-(touchMode?0:70))/2);
+ const rows=two?Math.max(n+1,free2.length+1):n+1+free2.length+1,h=Math.min(VH-12,Math.max(250,84+(it?64:0)+rows*30+(it?0:150+vaultFor(fgSlot).length*34)+30)),y=Math.max(6,(VH-h-(touchMode?0:70))/2);
  g.fillStyle='rgba(14,9,7,.97)';g.fillRect(x,y,w,h);g.strokeStyle='#8a6a44';g.lineWidth=2;g.strokeRect(x,y,w,h);
  shadowText("Brunna's Forge",x+14,y+26,`700 17px ${FD}`,'#ff8a2a');shadowText(`${fgNum(P.gold)} gold`,x+w-44,y+26,`600 14px ${FD}`,'#e8c24a','right');
  buttons.push({id:'shopx',x:x+w-18,y:y+18,r:13});g.strokeStyle='#8a6a44';g.lineWidth=1.5;g.beginPath();g.arc(x+w-18,y+18,13,0,7);g.stroke();shadowText('X',x+w-18,y+23,`600 13px ${FD}`,'#e9dcc0','center');
@@ -60,7 +65,10 @@ function forgeHUD(){
   shadowText(`Up to ${CRAFT.max} powers, plus one special on-attack spell for ${fgNum(CRAFT.special)}g`,x+w/2,by+74,`400 12px ${FB}`,'#9b8a6e','center');
   shadowText(cur?'You wear:':`Your ${fgSlot} slot is empty.`,x+w/2,by+102,`italic 400 12px ${FB}`,'#9b8a6e','center');
   if(cur){g.font=`600 14px ${FB}`;shadowText(fit(cur.name+' ('+itRar(cur)+')',w-30),x+w/2,by+120,`600 14px ${FB}`,itCol(cur),'center')}
-  fgBtn('fg:forge',x+w/2,by+(cur?154:134),Math.min(300,w-30),36,`Forge new ${fgSlot} - ${fgNum(CRAFT.base)}g`,'#ff8a2a',P.gold>=CRAFT.base)}
+  fgBtn('fg:forge',x+w/2,by+(cur?154:134),Math.min(300,w-30),36,`Forge new ${fgSlot} - ${fgNum(CRAFT.base)}g`,'#ff8a2a',P.gold>=CRAFT.base);
+  const vl=(P.vault||[]).map((v,i)=>[v,i]).filter(([v])=>v.slot===fgSlot);
+  if(vl.length){let vy=by+(cur?154:134)+44;shadowText('Your crafted pieces in storage (free to reclaim, keep adding powers):',x+w/2,vy-8,`italic 400 11px ${FB}`,'#9b8a6e','center');
+   vl.forEach(([v,i],k)=>fgBtn('fg:vault:'+i,x+w/2,vy+14+k*34,Math.min(w-24,420),28,fit(`Reclaim ${v.name} (${v.cr.attrs.length}/${CRAFT.max} powers${v.cr.sp?' + spell':''})`,Math.min(w-24,420)-16),'#5fe05f',true))}}
  else{const lw=two?w/2-4:w-16;
   shadowText(fit(it.name,w-30),x+14,by+14,`700 16px ${FB}`,'#5fe05f');
   shadowText(`${[it.s.dmg?it.s.dmg+' dmg total':'',it.s.armor?it.s.armor+' armor total':''].filter(Boolean).join(' - ')||'No base stat'}     Powers ${n}/${CRAFT.max}`,x+14,by+32,`400 12px ${FB}`,'#bfae8a');
@@ -84,7 +92,7 @@ function forgeAsk(){const old=P.gear[fgSlot];if(!old){fgAsk=false;return}
  shadowText(`Forge a new ${fgSlot}?`,cx,y+28,`700 17px ${FD}`,'#ff8a2a','center');
  shadowText('Forging will replace your current',cx,y+54,`italic 400 12px ${FB}`,'#9b8a6e','center');
  g.font=`700 16px ${FB}`;shadowText(fit(old.name+' ('+itRar(old)+')',w-24),cx,y+76,`700 16px ${FB}`,itCol(old),'center');
- shadowText(`Costs ${fgNum(CRAFT.base)}g, Feckard pays ${Math.round(5+score(old)*.8)}g for yours. The new item has no powers yet.`,cx,y+98,`400 11px ${FB}`,'#bfae8a','center');
- if(old.crafted)shadowText('Warning: this is a CRAFTED item. Its powers will be lost!',cx,y+120,`700 12px ${FB}`,'#ff6a5a','center');
+ shadowText(`Costs ${fgNum(CRAFT.base)}g, ${old.crafted?'Your old piece goes to storage.':'Feckard pays '+Math.round(5+score(old)*.8)+'g for yours.'} The new item has no powers yet.`,cx,y+98,`400 11px ${FB}`,'#bfae8a','center');
+ if(old.crafted)shadowText('Note: this is a CRAFTED item. It goes to storage, and you can reclaim it later.',cx,y+120,`700 12px ${FB}`,'#5fe05f','center');
  else if(old.rar>=2)shadowText('Warning: you are replacing a '+RAR[old.rar].n+' item.',cx,y+120,`700 12px ${FB}`,'#ff6a5a','center');
  const bw=(w-48)/2,by2=y+h-30;fgBtn('fg:yes',x+16+bw/2,by2,bw,36,'Yes, forge','#ff8a2a',true);fgBtn('fg:no',x+w-16-bw/2,by2,bw,36,'No, cancel','#8a6a44',true)}
