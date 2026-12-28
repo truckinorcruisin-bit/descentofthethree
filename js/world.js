@@ -48,4 +48,4 @@ function spawn(k,x,y,elite,name){
  const e={k,t,x,y,r:t.r,hp:t.hp*hm,dmg:t.dmg*dm,spd:t.spd,cd:rnd(.2,1),aggro:false,slow:0,stun:0,flash:0,face:0,kx:0,ky:0,elite:!!elite,boss:k==='boss',name:name||t.n,ph:rnd(0,6),atk:0,wind:0,charge:0,chCd:4,slCd:5,summ:false};
  if(elite){e.hp*=3;e.dmg*=1.4;e.r*=1.2;e.name=pick(['Gnarl','Vex','Mord','Skorn','Brakk','Ilth'])+' the '+t.n}
  
- e.hpMax=e.hp;enemies.push(e);return e}
+ e.hpMax=e.hp;if(t.spells)e.spells=t.spells;if(elite&&((dun||0)>=2||arenaOn))e.spells=[pick(['chain','frost'])];if(e.spells)e.spCd=rnd(2,5);enemies.push(e);return e}

@@ -238,3 +238,8 @@ Only the deepest floor reached is saved, in the browser's `localStorage` under `
 - **Hardcore:** the title screen has a "Hardcore mode" button. With it on, you have one life: when you fall, the run ends and you enter a 3-letter name for the **Hardcore** tab of the Hall of Heroes (depth reached, result, who killed you, time, gold, kills, level). Winning the game in hardcore also posts there. Firebase needs the newest `firebase-rules.json` (it adds a `hardcore` section).
 - **Vault:** a crafted item is never replaced by a drop. If you buy gear or forge a new piece over a crafted item, the crafted one goes to storage, and Brunna's Forge lists it under that slot so you can reclaim it free and keep adding powers.
 - **Potions:** on phones the potion buttons sit on the right side, by the attack buttons.
+
+### Enemy spells, blue mana potions, hardcore arena
+- **Enemy spells:** Cultists cast Chain Lightning (a bolt that arcs between you and your pets). Frost Wraiths cast Frost Blast (a slow ice orb that freezes you for 0.25 seconds, so you cannot move or act). From act 2, elite monsters get one of the two, act 3+ bosses cast them too (act 3 lightning, act 4 frost, act 5 both). Monsters glow and pulse for half a second before a cast.
+- **Mana potions** are blue for every hero, so they never look like Poison Flasks.
+- **Hardcore Endless Arena** has its own leaderboard tab ("HC Arena"). Firebase needs the newest `firebase-rules.json` (adds a `hcarena` section).

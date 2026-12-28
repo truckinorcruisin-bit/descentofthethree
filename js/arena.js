@@ -4,7 +4,7 @@
 let arenaOn=false,AR={cleared:0,state:'',t:0,t0:0,g0:0,k0:0};
 
 // One boss, built the same way for dungeons and the arena. f = true for the level-4 (final) guardian.
-function spawnBoss(act,f,x,y){const D=DUN[act-1],b=spawn('boss',x,y,false,f?D.b5:D.b3);b.bc=f?D.c5:D.c3;b.art='b'+act+(f?5:3);b.b5=f;b.hp=b.hpMax*=2;b.sm=D.sm;
+function spawnBoss(act,f,x,y){const D=DUN[act-1],b=spawn('boss',x,y,false,f?D.b5:D.b3);b.bc=f?D.c5:D.c3;b.art='b'+act+(f?5:3);b.b5=f;b.hp=b.hpMax*=2;b.sm=D.sm;if(act>=3){b.spells=act===3?['chain']:act===4?['frost']:['chain','frost'];b.spCd=rnd(3,6)}
  if(f){b.hp=b.hpMax*=2.3;b.dmg*=1.45;b.r*=1.15;b.spd*=1.1}return b}
 
 function arenaStart(){arenaOn=true;shopOpen=false;AR={cleared:0,state:'intro',t:3.5,t0:P.playT,g0:P.goldEarned,k0:P.kills};genArena();P.hp=P.hpMax;P.mp=P.mpMax}
@@ -45,7 +45,7 @@ function arenaUpdate(dt){
  banner={t:2.8,txt:`Round ${AR.cleared} cleared`,sub:'Catch your breath. The next guardians stir.'};
  AR.state='rest';AR.t=7}
 
-function arenaEnd(){if(state==='end')return;P.dead=true;state='end';paused=false;entryMode='arena';
+function arenaEnd(){if(state==='end')return;P.dead=true;state='end';paused=false;entryMode=P.hc?'hca':'arena';
  if(AR.cleared<1){campReturn();return}
  document.getElementById('win').hidden=false;document.getElementById('roll').hidden=true;document.getElementById('skip').hidden=true;showEntry()}
 

@@ -63,11 +63,11 @@ const ET={
  bat:{n:'Cave Bat',hp:14,dmg:4,spd:150,r:8,xp:5,melee:1,cd:.7,aggro:300,bat:1},
  zombie:{n:'Zombie',hp:80,dmg:11,spd:56,r:14,xp:14,melee:1,cd:1.3,aggro:240},
  archer:{n:'Skeleton Archer',hp:26,dmg:7,spd:82,r:11,xp:11,ranged:1,range:310,keep:200,cd:1.5,aggro:340,psp:300,pcol:'#e9dcc0'},
- mage:{n:'Cultist',hp:30,dmg:12,spd:72,r:11,xp:16,ranged:1,range:330,keep:230,cd:1.9,aggro:340,psp:230,pcol:'#ff7a3a'},
+ mage:{n:'Cultist',hp:30,dmg:12,spd:72,r:11,xp:16,ranged:1,range:330,keep:230,cd:1.9,aggro:340,psp:230,pcol:'#ff7a3a',spells:['chain']},
  brute:{n:'Brute',hp:140,dmg:16,spd:76,r:17,xp:26,melee:1,cd:1.2,aggro:260},
  toad:{n:'Bog Toad',hp:30,dmg:6,spd:100,r:11,xp:7,melee:1,cd:.9,aggro:260},
  scarab:{n:'Tomb Scarab',hp:20,dmg:6,spd:125,r:9,xp:7,melee:1,cd:.7,aggro:300},
  imp:{n:'Cinder Imp',hp:26,dmg:9,spd:100,r:10,xp:11,ranged:1,range:300,keep:180,cd:1.4,aggro:330,psp:260,pcol:'#ff6a2a'},
- wraith:{n:'Frost Wraith',hp:36,dmg:11,spd:80,r:11,xp:15,ranged:1,range:320,keep:220,cd:1.7,aggro:340,psp:240,pcol:'#9fe0ff'},
+ wraith:{n:'Frost Wraith',hp:36,dmg:11,spd:80,r:11,xp:15,ranged:1,range:320,keep:220,cd:1.7,aggro:340,psp:240,pcol:'#9fe0ff',spells:['frost']},
  shade:{n:'Void Shade',hp:44,dmg:14,spd:96,r:11,xp:20,melee:1,cd:1.0,aggro:340},
  boss:{n:'Boss',hp:620,dmg:20,spd:92,r:24,xp:200,melee:1,cd:1.1,aggro:500}};

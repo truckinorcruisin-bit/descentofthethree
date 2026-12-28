@@ -4,6 +4,7 @@
 function stepTo(ent,tx,ty,field,sp,dt){let wx=tx,wy=ty;if(field&&!los(ent,{x:tx,y:ty})){const w=flowDir(field,ent.x,ent.y);if(w){wx=w.x;wy=w.y}}
  const a=Math.atan2(wy-ent.y,wx-ent.x),d=Math.hypot(wx-ent.x,wy-ent.y),st=Math.min(sp*dt,d);moveEnt(ent,Math.cos(a)*st,Math.sin(a)*st);ent.face=a;return Math.hypot(tx-ent.x,ty-ent.y)}
 function updPlayer(dt){
+ if(P.frozen>0){P.frozen-=dt;P.inv-=dt;P.potCd-=dt;for(let i=0;i<4;i++)P.cd[i]-=dt;P.atkCd-=dt;return}
  for(let i=0;i<4;i++)P.cd[i]-=dt;P.atkCd-=dt;P.pcd=(P.pcd||0)-dt;P.psnCd=(P.psnCd||0)-dt;P.potCd-=dt;P.inv-=dt;P.hitT=(P.hitT||0)-dt;P.war-=dt;P.path=(P.path||0)-dt;
  if(P.shieldT>0){P.shieldT-=dt;if(P.shieldT<=0)P.shield=0}
  const regen=P.id==='mikey'?.4:1+P.lvl*.1;P.mp=Math.min(P.mpMax,P.mp+regen*dt);P.hp=Math.min(P.hpMax,P.hp+(.6+P.lvl*.15)*dt);
@@ -60,6 +61,8 @@ function updEnemy(e,dt){
   if(e.slCd<=0&&td<360){e.slCd=rnd(6,8)*(e.b5?.6:1);const nn=e.b5?22:14;for(let i=0;i<nn;i++){const a=i/nn*6.283+e.ph;projs.push({x:e.x,y:e.y,vx:Math.cos(a)*210,vy:Math.sin(a)*210,life:2,r:6,from:'e',dmg:e.dmg*.6,col:'#ff5a2a',hit:new Set()})}ring(e.x,e.y,10,160,'#ff5a2a',.5,4);shake=6;sfx('boom')}
   if(!e.summ&&e.hp<e.hpMax*.5){e.summ=true;for(let i=0;i<(e.b5?5:3);i++)spawn(e.sm||'fallen',e.x+rnd(-50,50),e.y+rnd(-50,50)).aggro=true;msg(`${e.name} calls his servants!`,'#ff7a5a')}
  }
+ if(e.spells){if(e.casting>0){e.casting-=dt;e.face=Math.atan2(tg.y-e.y,tg.x-e.x);burst(e.x,e.y-6,e.spCol,1,50,.25,2);if(e.casting<=0)enemyCast(e,tg);return}
+  e.spCd-=dt;if(e.spCd<=0&&td<400&&los(e,tg)){e.spCur=pick(e.spells);e.spCol=e.spCur==='chain'?'#c8b4ff':'#8fdcff';e.casting=e.spCur==='chain'?.6:.5;e.spCd=(e.boss?6.5:8.5)*rnd(.8,1.2);ring(e.x,e.y,8,e.r+22,e.spCol,.5,2);return}}
  if(e.t.ranged){
   if(td<e.t.keep*.7&&los(e,tg)){const a=Math.atan2(e.y-tg.y,e.x-tg.x);moveEnt(e,Math.cos(a)*sp*dt,Math.sin(a)*sp*dt);e.face=a+Math.PI}
   else if(td>e.t.range||!los(e,tg))chase(1);else e.face=Math.atan2(tg.y-e.y,tg.x-e.x);
@@ -80,10 +83,10 @@ function updProj(p,dt){const sx=p.vx*dt,sy=p.vy*dt;p.x+=sx;p.y+=sy;p.life-=dt;
  if(Math.random()<.7&&parts.length<700)parts.push({x:p.x,y:p.y,vx:rnd(-20,20),vy:rnd(-20,20),t:.25,T:.25,col:p.col,s:p.r*.6});
  if(solid(p.x,p.y)){p.life=0;burst(p.x,p.y,p.col,6,90,.3,2);if(p.aoe)strike(p.x-sx,p.y-sy,p.aoe,p.dmg*.6)}
  else if(p.from==='p'){smash(p.x,p.y,p.r);for(const e of enemies){if(e.dead||p.hit.has(e))continue;if(Math.hypot(e.x-p.x,e.y-p.y)<e.r+p.r){p.hit.add(e);hurt(e,p.dmg,{p:true});
-   if(p.burn)areas.push({x:p.x,y:p.y,r:34,life:2.6,t:0,tick:0,dmg:dmgNow()*.3});
+   if(p.burn)areas.push({x:p.x,y:p.y,r:34,life:2.6,t:0,tick:0,dmg:dmgNow()*.3,c:'255,50,30',c2:'255,150,70'});
    if(p.aoe){strike(p.x,p.y,p.aoe,p.dmg*.6);ring(p.x,p.y,6,p.aoe,'#ff9a3a',.3,3);burst(p.x,p.y,'#ff9a3a',14,160,.4,3);sfx('boom')}
    if(!p.pierce){p.life=0;break}}}}
- else{if(!P.dead&&Math.hypot(P.x-p.x,P.y-p.y)<P.r+p.r){hurtPlayer(p.dmg);p.life=0}else for(const m of minions)if(!m.dead&&Math.hypot(m.x-p.x,m.y-p.y)<m.r+p.r){m.hp-=p.dmg;m.flash=.1;p.life=0;if(m.hp<=0){m.dead=true;burst(m.x,m.y,'#9be07a',14,120,.5,3)}break}}}
+ else{if(!P.dead&&Math.hypot(P.x-p.x,P.y-p.y)<P.r+p.r){hurtPlayer(p.dmg);if(p.freeze&&!P.dead){P.frozen=p.freeze;P.moveTo=null;P.target=null;burst(P.x,P.y,'#bfeaff',16,120,.5,3);float(P.x,P.y-30,'Frozen!','#8fdcff')}p.life=0}else for(const m of minions)if(!m.dead&&Math.hypot(m.x-p.x,m.y-p.y)<m.r+p.r){m.hp-=p.dmg;m.flash=.1;p.life=0;if(m.hp<=0){m.dead=true;burst(m.x,m.y,'#9be07a',14,120,.5,3)}break}}}
 function update(dt){
  time+=dt;P.playT+=dt;updPlayer(dt);updHaz(dt);updFlow();if(!dun)campUpdate(dt);if(arenaOn)arenaUpdate(dt);
  for(const e of enemies)updEnemy(e,dt);
@@ -102,3 +105,10 @@ function update(dt){
  banner.t-=dt;shake=Math.max(0,shake-dt*30);
  cam.x+=(P.x-cam.x)*Math.min(1,dt*9);cam.y+=(P.y-cam.y)*Math.min(1,dt*9);
 }
+
+/* Enemy spells: Chain Lightning arcs between you and your pets; Frost Blast is a slow orb that freezes you for a quarter second. */
+function enemyCast(e,tg){const dm=e.dmg*(e.boss?.9:1.15);
+ if(e.spCur==='chain'){let cur=e,hit=[],t=tg,d=dm;for(let k=0;k<3&&t;k++){bolt(cur,t,'#c8b4ff');ring(t.x,t.y,5,22,'#c8b4ff',.3,2);
+   if(t===P)hurtPlayer(d,e);else{t.hp-=d;t.flash=.1;float(t.x,t.y-14,Math.round(d),'#c8b4ff');if(t.hp<=0){t.dead=true;burst(t.x,t.y,'#c8b4ff',14,120,.5,3)}}
+   hit.push(t);cur=t;d*=.7;let nx=null,nd=190;for(const c of [P,...minions]){if(c.dead||hit.includes(c))continue;const q=dist(cur,c);if(q<nd){nd=q;nx=c}}t=nx}sfx('boom')}
+ else{const a=Math.atan2(tg.y-e.y,tg.x-e.x);projs.push({x:e.x,y:e.y,vx:Math.cos(a)*250,vy:Math.sin(a)*250,life:2.4,r:10,from:'e',dmg:dm*.9,col:'#8fdcff',freeze:.25,hit:new Set()});burst(e.x,e.y,'#8fdcff',10,100,.4,3);sfx('cast')}}

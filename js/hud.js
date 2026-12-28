@@ -46,7 +46,7 @@ function drawHUD(){
   const R=clamp(VH*.1,40,60),y0=VH-16-R;orb(16+R,y0,R,P.hp/P.hpMax,['#e04040','#6a0f0f'],`${Math.ceil(P.hp)}/${P.hpMax}`);orb(VW-16-R,y0,R,P.mp/P.mpMax,c.resCol,`${Math.floor(P.mp)}/${P.mpMax}`);
   const r=25,gap=10,ids=['s0','s1','s2','s3','hp','mp'].concat(acted(0)?['psn']:[]);
   ids.forEach((id,i)=>{const x=VW/2+(i-(ids.length-1)/2)*(2*r+gap),y=VH-18-r;buttons.push({id,x,y,r});
-   if(id==='hp')drawBtn(x,y,r,{pot:'#d83a3a',count:P.hpPot,key:'Q',cd:Math.max(0,P.potCd/1.2)});else if(id==='mp')drawBtn(x,y,r,{pot:c.resCol[0],count:P.mpPot,key:'E',cd:Math.max(0,P.potCd/1.2)});else if(id==='psn')drawBtn(x,y,r,{pot:'#5ad84a',count:P.psnPot||0,key:'R',cd:Math.max(0,(P.psnCd||0)/1)});
+   if(id==='hp')drawBtn(x,y,r,{pot:'#d83a3a',count:P.hpPot,key:'Q',cd:Math.max(0,P.potCd/1.2)});else if(id==='mp')drawBtn(x,y,r,{pot:'#4a8aff',count:P.mpPot,key:'E',cd:Math.max(0,P.potCd/1.2)});else if(id==='psn')drawBtn(x,y,r,{pot:'#5ad84a',count:P.psnPot||0,key:'R',cd:Math.max(0,(P.psnCd||0)/1)});
    else{const i2=+id[1],s=sk[i2];drawBtn(x,y,r,{ic:s.ic,key:String(i2+1),cd:P.cd[i2]>0?P.cd[i2]/s.cd:0,lock:P.lvl<s.lv?s.lv:0,dim:P.mp<s.mana,warn:P.mp<s.mana})}});
   const bw=ids.length*(2*r+gap)-gap;bar(VW/2-bw/2,VH-9,bw,5,P.xp/P.xpNext,'#ffd24a','#8a6a1a');
   shadowText(`${c.name}  ·  Level ${P.lvl}`,16,26,`700 17px ${FD}`,'#e9dcc0');shadowText(`${locName()}   ${P.gold} gold   ${P.kills} slain`,16,46,`400 14px ${FB}`,'#bfae8a');
@@ -58,7 +58,7 @@ function drawHUD(){
   const ax=VW-64,ay=VH-76;buttons.push({id:'atk',x:ax,y:ay,r:38});drawBtn(ax,ay,38,{ic:'atk'});
   for(let i=0;i<4;i++){const a=(180+32*i)*Math.PI/180,x=ax+Math.cos(a)*96,y=ay+Math.sin(a)*96,s=sk[i];buttons.push({id:'s'+i,x,y,r:28});drawBtn(x,y,28,{ic:s.ic,cd:P.cd[i]>0?P.cd[i]/s.cd:0,lock:P.lvl<s.lv?s.lv:0,dim:P.mp<s.mana,warn:P.mp<s.mana})}
   /* potions on the right so the right thumb can throw them: a column at the screen edge when there is room, else a column beside the skill arc */
-  {const pr=22,room=(ay-124)-(151+pr)>=2*52+pr,px=room?VW-30:VW-226,py=room?ay-124-pr:ay,step=room?-52:-54,pl=[['hp',{pot:'#d83a3a',count:P.hpPot,cd:Math.max(0,P.potCd/1.2)}],['mp',{pot:c.resCol[0],count:P.mpPot,cd:Math.max(0,P.potCd/1.2)}]];
+  {const pr=22,room=(ay-124)-(151+pr)>=2*52+pr,px=room?VW-30:VW-226,py=room?ay-124-pr:ay,step=room?-52:-54,pl=[['hp',{pot:'#d83a3a',count:P.hpPot,cd:Math.max(0,P.potCd/1.2)}],['mp',{pot:'#4a8aff',count:P.mpPot,cd:Math.max(0,P.potCd/1.2)}]];
    if(acted(0))pl.push(['psn',{pot:'#5ad84a',count:P.psnPot||0,cd:Math.max(0,(P.psnCd||0)/1)}]);
    pl.forEach(([id,o],k)=>{const y=py+k*step;buttons.push({id,x:px,y,r:pr});drawBtn(px,y,pr,o)})}
   drawMini(VW-16-96,14,96);buttons.push({id:'char',x:VW-30,y:134,r:17},{id:'pause',x:VW-76,y:134,r:17});

@@ -162,6 +162,59 @@
           ".validate": "newData.isString() && newData.val().length<=24"
         }
       }
+    },
+    "hcarena": {
+      ".read": true,
+      ".indexOn": [
+        "t",
+        "g",
+        "k",
+        "l",
+        "w"
+      ],
+      "$id": {
+        ".write": "!data.exists()",
+        ".validate": "newData.hasChildren(['n','h','t','g','k','l','d','w'])",
+        "n": {
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Z0-9]{3}$/)"
+        },
+        "h": {
+          ".validate": "newData.val()=='Sean' || newData.val()=='Mikey' || newData.val()=='Mark' || newData.val()=='Steve'"
+        },
+        "t": {
+          ".validate": "newData.isNumber() && newData.val()>=0 && newData.val()<=8640000"
+        },
+        "g": {
+          ".validate": "newData.isNumber() && newData.val()>=0 && newData.val()<=100000000"
+        },
+        "k": {
+          ".validate": "newData.isNumber() && newData.val()>=0 && newData.val()<=1000000"
+        },
+        "l": {
+          ".validate": "newData.isNumber() && newData.val()>=1 && newData.val()<=100"
+        },
+        "d": {
+          ".validate": "newData.isNumber()"
+        },
+        "v": {
+          ".validate": "newData.isString() && newData.val().length<=30"
+        },
+        "w": {
+          ".validate": "newData.isNumber() && newData.val()>=1 && newData.val()<=100000"
+        },
+        "c": {
+          ".validate": "newData.isString() && newData.val().length<=40"
+        },
+        "r": {
+          ".validate": "newData.isString() && newData.val().length<=40"
+        },
+        "cc": {
+          ".validate": "newData.isString() && newData.val().length<=40"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }

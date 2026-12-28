@@ -16,7 +16,7 @@ mikey:[
  ()=>{P.war=10;strike(P.x,P.y,170,0,{stun:.8,kb:50});ring(P.x,P.y,10,170,'#ffa04a',.5,4);sfx('boom');shake=5;msg('War Cry: +40% damage and armor','#ffa04a')},
  ()=>{P.spin=1.6;P.spinTick=0;P.spinCol=null;P.moveTo=null}],
 steve:[
- (a)=>{shoot(a,{sp:640,range:560,dmg:dmgNow()*2,col:'#ff8a2a',aoe:36,r:5,arrow:true,burn:true})},
+ (a)=>{shoot(a,{sp:640,range:560,dmg:dmgNow()*2,col:'#ff4a2a',aoe:36,r:5,arrow:true,burn:true})},
  (a)=>{for(let i=-1;i<=1;i++)shoot(a+i*.17,{sp:620,range:520,dmg:dmgNow()*1.5,col:'#c8f0a0',r:5,arrow:true});burst(P.x,P.y,'#9be07a',8,120,.3,2)},
  ()=>{P.spin=1.6;P.spinTick=0;P.spinCol='#9be07a';P.moveTo=null},
  ()=>{P.path=25;ring(P.x,P.y,8,70,'#9be07a',.5,3);msg('The compass awakens','#9be07a')}],
@@ -28,12 +28,12 @@ mark:[
  (a,aim)=>{const d=Math.min(340,dist(P,aim));let x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;while(!free(x,y,6)&&Math.hypot(x-P.x,y-P.y)>8){x-=Math.cos(a)*8;y-=Math.sin(a)*8}
   areas.push({x,y,r:105,life:5,t:0,tick:0,dmg:dmgNow()*.6})},
  ()=>{P.shield=40+P.lvl*9;P.shieldT=14;ring(P.x,P.y,10,60,'#e9e2cf',.4,4);burst(P.x,P.y,'#e9e2cf',16,110,.5,3);msg('Bone Armor','#e9e2cf')}]};
-function tryCast(i){if(state!=='play'||P.dead||paused)return;const s=P.c.skills[i];
+function tryCast(i){if(state!=='play'||P.dead||paused||P.frozen>0)return;const s=P.c.skills[i];
  if(P.lvl<s.lv){msg(`${s.n} unlocks at level ${s.lv}`,'#9b8a6e');return}
  const rn=(P.runes||[])[i],cost=Math.ceil(s.mana*(rn==='fury'?1.25:rn==='thrift'?.55:1));if(P.cd[i]>0)return;if(P.mp<cost){if(!msgs.length||msgs[0].t.indexOf('Not enough')<0)msg(`Not enough ${P.c.res}`,'#6f9cff');return}
  const aim=aimPoint(),a=Math.atan2(aim.y-P.y,aim.x-P.x);P.rm=rn==='fury'?1.4:1;const sn=skillSfxName(P.id,i),own=!!SFXBUF[sn];if(own)sfxQuiet++;let ok;try{ok=FN[P.id][i](a,aim)}finally{P.rm=1;if(own)sfxQuiet--}if(ok===false)return;if(own)sfxFile(sn);
  P.mp-=cost;P.cd[i]=s.cd*(rn==='swift'?.65:1);P.face=a;if(rn==='echo'&&Math.random()<.35)P.echo.push({t:.3,i,a,aim});if(rn==='siphon')P.hp=Math.min(P.hpMax,P.hp+P.hpMax*.04);if(!own&&(P.id!=='mikey'||i>1))sfx('cast');procOnAttack(a,.35)}
-function basicAttack(a){if(P.atkCd>0||P.dead)return false;P.face=a;P.atkCd=P.c.acd;const an=attackSfxName(P.id),aown=!!SFXBUF[an];if(aown)sfxQuiet++;
+function basicAttack(a){if(P.atkCd>0||P.dead||P.frozen>0)return false;P.face=a;P.atkCd=P.c.acd;const an=attackSfxName(P.id),aown=!!SFXBUF[an];if(aown)sfxQuiet++;
  try{if(P.id==='mikey'){arcStrike(a,66,1.8,dmgNow()*1.5)}
  else if(P.id==='sean')shoot(a,{sp:560,range:400,dmg:dmgNow(),col:'#b79cff',r:4});
  else if(P.id==='steve')shoot(a,{sp:660,range:460,dmg:dmgNow()*.95,col:'#e8f0c8',r:4,arrow:true});
