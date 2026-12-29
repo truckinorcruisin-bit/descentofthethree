@@ -17,7 +17,7 @@ const speedNow=()=>P.c.speed*(1+P.g.move/100)*(P.spin>0?1.25:1)*(P.slowT>0?.6:1)
 function gainXp(n){P.xp+=n;while(P.xp>=P.xpNext){P.xp-=P.xpNext;P.lvl++;P.xpNext=xpFor(P.lvl);recalc();P.hp=P.hpMax;P.mp=P.mpMax;ring(P.x,P.y,10,120,'#ffd24a',.6,3);sfx('lvl');msg(`Level ${P.lvl}!`,'#ffd24a');
  for(const s of P.c.skills)if(s.lv===P.lvl)msg(`${s.n} unlocked`,'#ffd24a')}}
 function takeItem(it){const cur=P.gear[it.slot],col=itCol(it);
- if(cur&&cur.crafted&&!cur.vaulted&&score(it)>score(cur)+.01){const gd=Math.round(5+score(it)*.8);P.gold+=gd;P.goldEarned+=gd;float(P.x,P.y-24,`+${gd}g (kept your crafted gear)`,'#5fe05f');if(it.rar>=2)msg(`${it.name} sold for ${gd}g - you keep ${cur.name}`,'#9b8a6e')}
+ if(cur&&cur.crafted){const gd=Math.round(5+score(it)*.8);P.gold+=gd;P.goldEarned+=gd;float(P.x,P.y-24,`+${gd}g (crafted gear kept)`,'#5fe05f');if(it.rar>=2||score(it)>score(cur))msg(`${it.name} sold for ${gd}g - your crafted ${cur.name} stays equipped`,'#5fe05f')}
  else if(!cur||score(it)>score(cur)+.01){P.gear[it.slot]=it;recalc();msg(`Equipped ${it.name}`,col);float(P.x,P.y-30,it.name,col,false,1.6)}
  else{const gd=Math.round(5+score(it)*.8);P.gold+=gd;P.goldEarned+=gd;float(P.x,P.y-24,`+${gd}g`,'#d9b44a');if(it.rar>=2)msg(`${it.name} sold for ${gd}g`,'#9b8a6e')}
  sfx('pick')}
